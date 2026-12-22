@@ -163,3 +163,72 @@ test("a note is written as it is", () => {
   const files = make(readSources().map((r) => r.id === "sc.sigil.art" ? { ...r, note: "cost $1 and $& end" } : r));
   assert.ok(files.get("svg/sigil-art.svg").includes("<desc>cost $1 and $&amp; end</desc>"));
 });
+
+test("Kannaka's drawing is written out byte for byte as before", () => {
+  const files = build();
+  assert.equal(sha(files.get("svg/sigil-kannaka.svg")), "f023218054006f2083f77a63309fe80468481a4b21cbe0b468ab63aaa3743884");
+  assert.ok(!files.get("svg/sigil-kannaka.svg").includes("scg-on-"));
+  for (const path of files.keys()) if (path.includes("kannaka")) assert.ok(!/\.(dark|small)\./.test(path), path);
+  assert.equal(JSON.parse(files.get("manifest.json")).glyphs.find((g) => g.id === "sc.sigil.kannaka").svgOnDark, undefined);
+});
+
+test("the colours lifted for a dark ground reach the stated contrast, and the stylesheet is written from the same table", async () => {
+  const { ON_DARK } = await import("../src/tree.ts");
+  const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  const files = build(), css = files.get("motion.css");
+  assert.deepEqual(Object.keys(ON_DARK), ["void", "ember", "bloom"]);
+  for (const [field, [drawn, lifted]] of Object.entries(ON_DARK)) {
+    assert.ok(ratio(drawn, "#0b1020") < 3, field);
+    assert.ok(ratio(lifted, "#0b1020") >= 3.5 && ratio(lifted, "#12152a") >= 3, `${field}: ${ratio(lifted, "#0b1020")}`);
+    assert.ok(css.includes(`.scg-on-${field}{stop-color:var(--scg-${field},${drawn})}`), field);
+    assert.ok(css.includes(`--scg-${field}:light-dark(${drawn},${lifted})`), field);
+  }
+  for (const s of ["web3", "portals", "hardware", "art", "experimental", "investing"]) {
+    assert.ok(files.get(`svg/sigil-${s}.svg`).includes('class="scg-on-'), s);
+    assert.ok(!files.get(`svg/sigil-${s}.dark.svg`).includes("scg-on-"), s);
+    assert.notEqual(files.get(`svg/sigil-${s}.dark.svg`).replace(/-dark/g, ""), files.get(`svg/sigil-${s}.svg`).replace(/ class="scg-on-\w+"/, ""), s);
+  }
+  assert.ok(!files.has("svg/sigil-research.dark.svg"));
+});
+
+test("old browsers: every movement sits behind the transform-box guard", () => {
+  const css = build().get("motion.css"), start = css.indexOf("@supports (transform-box:view-box){"), end = css.indexOf("\n}\n", start);
+  assert.ok(start > 0 && end > start);
+  const outside = css.slice(0, start) + css.slice(end);
+  assert.ok(!/@keyframes|animation:(?!none)/.test(outside), "a movement is outside the guard");
+  assert.ok(!/<animate|<set\b/.test([...build()].filter(([p]) => p.endsWith(".svg")).map(([, t]) => t).join("")));
+  assert.ok(!/@property|(?<![-\w])(rotate|scale|translate):/.test(css));
+});
+
+test("a small drawing belongs to a state glyph and does not move", () => {
+  refuses((r) => { r.small = [{ shape: "path", d: "M1 1h2" }]; }, /belongs to state glyphs/);
+  refuses((r) => { r.small[0].move = { property: "opacity", values: [0, 1], seconds: 2 }; }, /movement comes from/, "glyphs/state.pending.json");
+  const files = build();
+  for (const s of STATES) {
+    const small = files.get(`svg/sigil-development--${s}.small.svg`);
+    assert.ok(small.includes('width="16"') && small.includes('data-layout="badge"'), s);
+    assert.equal(small.match(/<svg/g).length, 1, s);
+  }
+  assert.equal(new Set(STATES.map((s) => files.get(`svg/sigil-development--${s}.small.svg`).replace(/ data-state="\w+"/, "").replace(/--\w+/g, ""))).size, 9);
+});
+
+test("the stylesheet reaches a shadow root, prints as drawn, and high contrast takes a mark's own gradient", () => {
+  const css = build().get("motion.css"), drawn = "--scg-void:#020617;--scg-ember:#7C2D12;--scg-bloom:#4C1D95", lifted = "--scg-void:#395BEE;--scg-ember:#BA441B;--scg-bloom:#8248DB";
+  assert.ok(css.includes(":root,:host{--scg-void:light-dark("));
+  assert.ok(css.includes(`:host([data-scg-ground=dark]){${lifted}}`) && css.includes(`:host([data-scg-ground=light]),:host([data-scg-ground=drawn]){${drawn}}`));
+  // :host stands in rules of its own, so a browser that does not know it still reads the others.
+  assert.ok(css.includes(`\n[data-scg-ground=dark]{${lifted}}\n`) && css.includes(`@media print{:root,[data-scg-ground]{${drawn}}:host,:host([data-scg-ground]){${drawn}}}`));
+  assert.ok(css.indexOf("@media print") > css.indexOf("[data-scg-ground=dark]"));
+  assert.ok(css.includes('.scg:not([data-sealed]) [stroke^="url("]{stroke:CanvasText}'));
+});
+
+test("the written steps can be followed: no command that needs a file the repository lacks", () => {
+  const root = new URL("../", import.meta.url), text = (p) => readFileSync(new URL(p, root), "utf8");
+  let lock = true; try { text("package-lock.json"); } catch { lock = false; }
+  for (const doc of ["docs/RELEASE.md", "README.md"]) if (!lock) assert.doesNotMatch(text(doc), /npm ci\b/, `${doc} says npm ci, which needs a package-lock.json`);
+  assert.match(text(".gitignore"), /^release\/$/m);
+  // The note on React belongs to the React section.
+  const readme = text("README.md");
+  assert.ok(readme.indexOf("identifierPrefix") > readme.indexOf("## React") && readme.indexOf("identifierPrefix") < readme.indexOf("## Small sizes"));
+});

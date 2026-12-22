@@ -108,8 +108,8 @@ export function readRecord(text, name = "record") {
   check(record, schema, "", errors);
   if (errors.length) refuse(errors);
 
-  for (const key of ["figure", "mark", "stateFigure"]) (record[key] ?? []).forEach((s, i) => checkShape(s, `${key}[${i}]`, errors));
-  for (const key of ["mark", "stateFigure"]) if ((record[key] ?? []).some((s) => s.move)) errors.push(`${key}: movement comes from the state's motion`);
+  for (const key of ["figure", "mark", "stateFigure", "small"]) (record[key] ?? []).forEach((s, i) => checkShape(s, `${key}[${i}]`, errors));
+  for (const key of ["mark", "stateFigure", "small"]) if ((record[key] ?? []).some((s) => s.move)) errors.push(`${key}: movement comes from the state's motion`);
   if (record.id.split(".")[1] !== record.kind) errors.push("id and kind disagree");
   if (record.kind === "glyph" && !record.category) errors.push("a glyph needs a category");
   if (record.kind === "sigil" && record.category) errors.push("a sigil has no category");
@@ -119,7 +119,7 @@ export function readRecord(text, name = "record") {
     if (record.states) errors.push("a state glyph is a state and has none");
     if (record.id !== `sc.glyph.state.${record.state}`) errors.push("id and state disagree");
   } else {
-    for (const key of ["state", "motion", "mark", "dim"]) if (Object.hasOwn(record, key)) errors.push(`"${key}" belongs to state glyphs`);
+    for (const key of ["state", "motion", "mark", "small", "dim"]) if (Object.hasOwn(record, key)) errors.push(`"${key}" belongs to state glyphs`);
   }
   if (!record.figure.length && !record.mark?.length) errors.push("nothing is drawn");
   if (record.stateFigure && !record.states) errors.push("stateFigure without states");

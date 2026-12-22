@@ -19,6 +19,10 @@ export interface DrawOptions {
   strokeWidth?: number | undefined;
   aura?: boolean | undefined;
   motion?: MotionSetting | undefined;
+  /** dark: lift the colours that are too dark for a dark ground. drawn: never adjust. Unset: the page's CSS decides. */
+  ground?: "dark" | "drawn" | undefined;
+  /** ring: the state is drawn around the figure. badge: in the corner, with the figure larger. Unset: badge under 24 px. */
+  layout?: "ring" | "badge" | undefined;
   /** Accessible name. Without it the mark is decoration and hidden from assistive tech. */
   title?: string | undefined;
 }
@@ -36,6 +40,21 @@ const FIELDS: Record<GlyphField, { line: number[] | undefined; stops: Stop[] }> 
   bloom: radial(["0%", "#F0ABFC"], ["100%", "#4C1D95"]),
 };
 
+/** The stops too dark for a dark ground, and the same hue lifted to 3.5:1 on #0b1020. motion.css is written from this. */
+export const ON_DARK: Readonly<Partial<Record<GlyphField, readonly [drawn: string, lifted: string]>>> = {
+  void: ["#020617", "#395BEE"], ember: ["#7C2D12", "#BA441B"], bloom: ["#4C1D95", "#8248DB"],
+};
+
+/** Under this many pixels a state moves to the corner. */
+const SMALL_BELOW = 24;
+// A figure that takes states keeps inside 4 to 20, so at this scale and place it clears both the edge and the corner.
+const FIGURE_SCALE = 0.9;
+const FIGURE_AT = -2.6;
+// The small drawings of the states are made about this point of the canvas, 3.74 out from it. motion.css turns them about it.
+const CORNER = 18.72;
+const round = (n: number) => Math.round(n * 1000) / 1000;
+const has = (o: object, key: string) => Object.prototype.hasOwnProperty.call(o, key);
+
 const TAGS = new Set(["path", "circle", "line"]);
 const el = (tag: string, attrs: Node["attrs"], children: Node[] = []): Node => ({ tag, attrs, children });
 
@@ -47,7 +66,7 @@ function shapes(list: readonly Shape[], paint: string): Node[] {
   });
 }
 
-function gradient(id: string, field: GlyphField, span: "shape" | "canvas"): Node {
+function gradient(id: string, field: GlyphField, span: "shape" | "canvas", ground: "dark" | "drawn" | undefined): Node {
   const def = FIELDS[field];
   if (!def) throw new TypeError(`Unknown field: ${field}`);
   const canvas = span === "canvas";
@@ -60,23 +79,28 @@ function gradient(id: string, field: GlyphField, span: "shape" | "canvas"): Node
     Object.assign(attrs, { cx: 12, cy: 12, r: 12 });
   }
   return el(def.line ? "linearGradient" : "radialGradient", attrs,
-    def.stops.map(([offset, stopColor]) => el("stop", { offset, stopColor })));
+    def.stops.map(([offset, stopColor]) => {
+      const lift = ON_DARK[field];
+      if (lift?.[0] !== stopColor || ground === "drawn") return el("stop", { offset, stopColor });
+      return ground === "dark" ? el("stop", { offset, stopColor: lift[1] }) : el("stop", { offset, stopColor, className: `scg-on-${field}` });
+    }));
 }
 
 /** A running ring never closes, even at 1: only the succeeded state may look finished. */
 const RUN_SPAN = 0.92;
+// In the corner the line is thick for its ring, so the opening is wider and the bead smaller, or they would meet.
+const CORNER_SPAN = 0.75;
 
-function progressMark(progress: number, paint: string): Node {
-  const round = (n: number) => Math.round(n * 1000) / 1000;
-  const part = round(Math.min(1, Math.max(0, progress)) * RUN_SPAN);
+function progressMark(progress: number, paint: string, at: number, r: number, bead: number, span: number): Node {
+  const part = round(Math.min(1, Math.max(0, progress)) * span);
   const turn = part * 2 * Math.PI;
   return el("g", { className: "scg-mark scg-progress" }, [
-    el("circle", { cx: 12, cy: 12, r: 10, opacity: 0.22 }),
+    el("circle", { cx: at, cy: at, r, opacity: 0.22 }),
     ...(part > 0
-      ? [el("path", { d: "M12 2a10 10 0 0 1 0 20a10 10 0 0 1 0-20", pathLength: 1, strokeDasharray: `${part} 2` })]
+      ? [el("path", { d: `M${at} ${round(at - r)}a${r} ${r} 0 0 1 0 ${2 * r}a${r} ${r} 0 0 1 0-${2 * r}`, pathLength: 1, strokeDasharray: `${part} 2` })]
       : []),
-    el("circle", { className: "scg-m-pulse", r: 2.2, fill: paint, stroke: "none",
-      cx: round(12 + 10 * Math.sin(turn)), cy: round(12 - 10 * Math.cos(turn)) }),
+    el("circle", { className: "scg-m-pulse", r: bead, fill: paint, stroke: "none",
+      cx: round(at + r * Math.sin(turn)), cy: round(at - r * Math.cos(turn)) }),
   ]);
 }
 
@@ -84,12 +108,12 @@ function progressMark(progress: number, paint: string): Node {
 export function draw(glyph: GlyphData, options: DrawOptions, uid: string): Node {
   const { state, progress, motion = "system", title } = options;
   if (glyph.sealed) {
-    const asked = (["state", "progress", "paint", "field", "color", "strokeWidth", "aura"] as const)
+    const asked = (["state", "progress", "paint", "field", "color", "strokeWidth", "aura", "ground", "layout"] as const)
       .filter((key) => options[key] !== undefined);
     if (asked.length) throw new TypeError(`${glyph.id} is shown only as drawn. Remove: ${asked.join(", ")}`);
   }
   const chosen = state === undefined ? undefined
-    : glyph.states && Object.hasOwn(glyph.states, state) ? glyph.states[state] : undefined;
+    : glyph.states && has(glyph.states, state) ? glyph.states[state] : undefined;
   if (state !== undefined && !chosen) throw new TypeError(`${glyph.id} has no state "${state}"`);
 
   const mark = chosen ?? glyph.mark;
@@ -98,6 +122,7 @@ export function draw(glyph: GlyphData, options: DrawOptions, uid: string): Node 
   const size = options.size ?? 24;
   const width = options.strokeWidth ?? 1.75;
   const aura = options.aura ?? (glyph.aura && !chosen);
+  const badge = chosen !== undefined && (options.layout ?? (typeof size === "number" && size < SMALL_BELOW ? "badge" : "ring")) === "badge";
 
   const attrs: Node["attrs"] = {
     className: "scg", width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: paint,
@@ -105,6 +130,7 @@ export function draw(glyph: GlyphData, options: DrawOptions, uid: string): Node 
     "data-glyph": glyph.id, "data-motion": motion,
   };
   if (mark) attrs["data-state"] = mark.state;
+  if (badge) attrs["data-layout"] = "badge";
   if (glyph.sealed) attrs["data-sealed"] = "";
   if (options.color !== undefined) attrs.color = options.color;
   if (title) Object.assign(attrs, { role: "img", "aria-label": title });
@@ -112,13 +138,20 @@ export function draw(glyph: GlyphData, options: DrawOptions, uid: string): Node 
 
   const children: Node[] = [];
   if (glyph.note) children.push({ ...el("desc", {}), text: glyph.note });
-  if (usesField) children.push(el("defs", {}, [gradient(uid, options.field ?? glyph.field, glyph.span)]));
+  // A colour field measured on each stroke paints nothing on a straight one, and state marks have those. They take the field across the canvas.
+  const markPaint = usesField && chosen && glyph.span === "shape" ? `url(#${uid}-m)` : paint;
+  if (usesField) {
+    const field = options.field ?? glyph.field, ground = glyph.sealed ? "drawn" : options.ground;
+    children.push(el("defs", {}, [gradient(uid, field, glyph.span, ground), ...(markPaint === paint ? [] : [gradient(`${uid}-m`, field, "canvas", ground)])]));
+  }
   if (aura) children.push(el("circle", { className: "scg-aura", cx: 12, cy: 12, r: 10, opacity: 0.12, fill: paint }));
 
-  const figure = chosen ? glyph.stateFigure ?? glyph.figure : glyph.figure;
+  const figure = chosen && !badge ? glyph.stateFigure ?? glyph.figure : glyph.figure;
   if (figure.length) {
-    const group: Node["attrs"] = { className: `scg-figure${glyph.turn && !mark ? " scg-turn" : ""}` };
-    if (mark?.dim) group.opacity = 0.4;
+    const group: Node["attrs"] = { className: `scg-figure${badge ? " scg-at" : glyph.turn && !mark ? " scg-turn" : ""}` };
+    // The figure keeps still here, so a transform on it costs nothing. motion.css measures .scg-at from the canvas corner, as a plain SVG does.
+    if (badge) Object.assign(group, { transform: `translate(${FIGURE_AT} ${FIGURE_AT}) scale(${FIGURE_SCALE})`, strokeWidth: round(width / FIGURE_SCALE) });
+    if (mark?.dim) group.opacity = badge ? 0.6 : 0.4;
     // Own movement is for the sigil at rest in itself; with a state, only the state moves.
     children.push(el("g", group, shapes(figure, paint).map((node) => {
       if (!chosen || !("className" in node.attrs)) return node;
@@ -127,11 +160,13 @@ export function draw(glyph: GlyphData, options: DrawOptions, uid: string): Node 
     })));
   }
   if (mark) {
-    if (mark.state === "running" && typeof progress === "number" && Number.isFinite(progress)) {
-      children.push(progressMark(progress, paint));
-    } else if (mark.shapes.length) {
-      children.push(el("g", { className: `scg-mark scg-m-${mark.motion}` }, shapes(mark.shapes, paint)));
-    }
+    // The corner drawing is made in place and is a direct child of the svg: a group around a turning group makes every frame dearer.
+    const corner = badge && mark.small ? mark.small : undefined;
+    const drawn = mark.state === "running" && typeof progress === "number" && Number.isFinite(progress)
+      ? (corner ? progressMark(progress, markPaint, CORNER, 3.74, 1.32, CORNER_SPAN) : progressMark(progress, markPaint, 12, 10, 2.2, RUN_SPAN))
+      : (corner ?? mark.shapes).length ? el("g", { className: `scg-mark${corner ? " scg-corner" : ""} scg-m-${mark.motion}` }, shapes(corner ?? mark.shapes, markPaint)) : undefined;
+    if (drawn && markPaint !== paint) drawn.attrs.stroke = markPaint;
+    if (drawn) children.push(drawn);
   }
   return el("svg", attrs, children);
 }

@@ -4,7 +4,8 @@ const onScreen = new WeakMap<Element, boolean>();
 const watched = new Set<Element>();
 let observer: IntersectionObserver | undefined;
 
-const apply = (el: Element) => el.toggleAttribute("data-paused", document.hidden || onScreen.get(el) === false);
+// Not toggleAttribute: browsers that have the observer may lack it.
+const apply = (el: Element) => (document.hidden || onScreen.get(el) === false ? el.setAttribute("data-paused", "") : el.removeAttribute("data-paused"));
 const applyAll = () => watched.forEach(apply);
 
 /** Pause this glyph while it is off screen or the tab is hidden. Returns a function that stops watching. */

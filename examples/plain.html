@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en">
+<!-- This page is dark, and says so: data-scg-ground lifts the colours that would vanish here. -->
+<html lang="en" data-scg-ground="dark">
 <meta charset="utf-8">
 <title>Space Child Glyphs without a framework</title>
 <!-- Run "npm run build" first. The first SVG is copied from dist/svg/sigil-development--running.svg.
@@ -14,6 +15,11 @@
 </p>
 
 <p><img src="../dist/svg/sigil-research.svg" width="48" height="48" alt=""> As an image it stays still.</p>
+
+<!-- The page's CSS cannot reach inside an image, so a dark page takes the .dark file. -->
+<p><img src="../dist/svg/sigil-web3.dark.svg" width="48" height="48" alt=""> The file made for a dark ground.</p>
+
+<p><img src="../dist/svg/sigil-development--running.small.svg" width="16" height="16" alt=""> At 16 pixels the state sits in the corner.</p>
 
 <button type="button" class="scg-button" aria-label="Stop the build">
   <svg xmlns="http://www.w3.org/2000/svg" class="scg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" data-glyph="sc.glyph.stop" data-motion="system" aria-hidden="true"><g class="scg-figure"><path d="M6 6h12v12H6z"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></g></svg>

@@ -2,6 +2,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { toSvg } from "../src/svg.ts";
+import { ON_DARK } from "../src/tree.ts";
 import { STATES } from "../src/types.ts";
 import { previewPage } from "./preview.mjs";
 import { canonical, checkSvg, order, readRecord, sha } from "./validate.mjs";
@@ -56,7 +57,7 @@ export function compile(input, { version, css: baseCss, license }) {
     files.set(path, text);
   };
   for (const r of records) if (r.state) {
-    marks[r.state] = { state: r.state, motion: r.motion, shapes: compileShapes(r.mark, "", css), ...(r.dim && { dim: true }) };
+    marks[r.state] = { state: r.state, motion: r.motion, shapes: compileShapes(r.mark, "", css), ...(r.small && { small: compileShapes(r.small, "", css) }), ...(r.dim && { dim: true }) };
   }
   for (const r of records) for (const s of r.states ?? []) if (!marks[s]) throw new Error(`${r.id}: no still mark for "${s}"`);
 
@@ -83,29 +84,48 @@ export function compile(input, { version, css: baseCss, license }) {
 
     const glyph = { ...data, ...(r.state && { mark: marks[r.state] }), ...(states.length && { states: Object.fromEntries(states.map((s) => [s, marks[s]])) }) };
     glyphs.push(glyph);
-    const svgs = {};
-    for (const state of [undefined, ...states]) {
-      // An id cannot make "--", so a state file never takes another mark's name.
-      const own = `${file}${state ? `--${state}` : ""}`, path = `svg/${own}.svg`;
-      const svg = checkSvg(toSvg(glyph, { ...(state && { state }), uid: `scg-${own}` }), path) + "\n";
+    const svgs = {}, small = {}, onDark = {};
+    const write = (list, key, own, kind, options) => {
+      // An id cannot make "--" or a dot, so a state, small or dark file never takes another mark's name.
+      const path = `svg/${own}${kind && `.${kind}`}.svg`;
+      const svg = checkSvg(toSvg(glyph, { ...options, uid: `scg-${own}${kind && `-${kind}`}` }), path) + "\n";
       put(path, svg);
-      svgs[state ?? "still"] = { file: path, sha256: sha(svg) };
+      list[key] = { file: path, sha256: sha(svg) };
+    };
+    for (const state of [undefined, ...states]) {
+      const own = `${file}${state ? `--${state}` : ""}`, key = state ?? "still", options = { ...(state && { state }) };
+      write(svgs, key, own, "", options);
+      if (state) write(small, key, own, "small", { ...options, size: 16 });
+      if (r.kind === "sigil" && !r.sealed && ON_DARK[r.field]) write(onDark, key, own, "dark", { ...options, ground: "dark" });
     }
     entries.push({
       id: r.id, kind: r.kind, ...(r.category && { category: r.category }), name: r.name, means: r.means, revision: r.revision,
       export: name, module: `glyphs/${file}.js`, recordSha256: sha(canonical(r)), moduleSha256: sha(files.get(`glyphs/${file}.js`)),
-      svg: svgs, ...(r.state && { motion: r.motion }), ...(states.length && { states: Object.fromEntries(states.map((s) => [s, marks[s].motion])) }),
+      svg: svgs, ...(states.length && { svgSmall: small }), ...(Object.keys(onDark).length && { svgOnDark: onDark }), ...(r.state && { motion: r.motion }), ...(states.length && { states: Object.fromEntries(states.map((s) => [s, marks[s].motion])) }),
       ...(r.sealed && { sealed: true }), ...(r.note && { note: r.note }), provenance: r.provenance,
     });
   }
 
-  const motionCss = lf(baseCss).replace("/* own */", () => css.join("\n"));
+  const vars = (pick) => Object.entries(ON_DARK).map(([field, pair]) => `--scg-${field}:${pick(pair)}`).join(";");
+  const lifted = vars(([, to]) => to), asDrawn = vars(([from]) => from);
+  const ground = [
+    ...Object.entries(ON_DARK).map(([field, [drawn]]) => `.scg-on-${field}{stop-color:var(--scg-${field},${drawn})}`),
+    // :host is for a stylesheet loaded only inside a shadow root. It has its own rules, so a browser without it keeps the others.
+    `@supports (color:light-dark(#000,#fff)){:root,:host{${vars(([drawn, lifted]) => `light-dark(${drawn},${lifted})`)}}}`,
+    `[data-scg-ground=dark]{${lifted}}`, `:host([data-scg-ground=dark]){${lifted}}`,
+    `[data-scg-ground=light],[data-scg-ground=drawn]{${asDrawn}}`, `:host([data-scg-ground=light]),:host([data-scg-ground=drawn]){${asDrawn}}`,
+    // Paper is white.
+    `@media print{:root,[data-scg-ground]{${asDrawn}}:host,:host([data-scg-ground]){${asDrawn}}}`,
+  ];
+  const motionCss = lf(baseCss).replace("/* own */", () => css.join("\n")).replace("/* ground */", () => ground.join("\n"));
   put("motion.css", motionCss);
+  // So a strict TypeScript project can import the stylesheet for its effect.
+  put("motion.css.d.ts", "export {};\n");
   put("index.js", `${head}export * from "./svg.js";\nexport { MOTIONS, STATES } from "./types.js";\n${records.map((r) => `export { ${exportName(r)} } from "./glyphs/${fileName(r)}.js";\n`).join("")}`);
   put("index.d.ts", `export * from "./svg.js";\nexport * from "./types.js";\n${records.map((r) => `export { ${exportName(r)} } from "./glyphs/${fileName(r)}.js";\n`).join("")}`);
   put("preview.html", previewPage(glyphs, motionCss));
   put("manifest.json", JSON.stringify({
-    package: "@spacechild/glyphs", version, spec: "0.1", license: { file: "LICENSE", sha256: sha(lf(license)) },
+    package: "@spacechild.love/glyphs", version, spec: "0.1", license: { file: "LICENSE", sha256: sha(lf(license)) },
     motionCss: { file: "motion.css", sha256: sha(motionCss) }, glyphs: entries,
   }, null, 2) + "\n");
   return files;

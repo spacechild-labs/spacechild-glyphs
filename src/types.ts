@@ -21,6 +21,8 @@ export interface StateMark {
   readonly state: GlyphState;
   readonly motion: GlyphMotionName;
   readonly shapes: readonly Shape[];
+  /** Drawn at small sizes, where a ring would crowd the figure: in the bottom right corner of the canvas, about 18.72, 18.72. Without it the shapes above are used. */
+  readonly small?: readonly Shape[];
   /** The figure steps back behind the mark. */
   readonly dim?: true;
 }

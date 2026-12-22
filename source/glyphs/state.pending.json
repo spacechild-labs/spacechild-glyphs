@@ -3,7 +3,7 @@
   "id": "sc.glyph.state.pending",
   "kind": "glyph",
   "category": "state",
-  "revision": 1,
+  "revision": 2,
   "name": "Pending",
   "means": "Waiting to begin",
   "field": "neon",
@@ -68,6 +68,29 @@
       "cx": 5.07,
       "cy": 5.07,
       "r": 1.35,
+      "solid": true
+    }
+  ],
+  "small": [
+    {
+      "shape": "circle",
+      "cx": 15.11,
+      "cy": 18.72,
+      "r": 1.67,
+      "solid": true
+    },
+    {
+      "shape": "circle",
+      "cx": 18.72,
+      "cy": 18.72,
+      "r": 1.67,
+      "solid": true
+    },
+    {
+      "shape": "circle",
+      "cx": 22.33,
+      "cy": 18.72,
+      "r": 1.67,
       "solid": true
     }
   ],

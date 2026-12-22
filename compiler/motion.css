@@ -1,5 +1,9 @@
 .scg{flex:none;vertical-align:middle}
+/* A browser that cannot place the turning point shows the still pose. */
+@supports (transform-box:view-box){
 .scg *{transform-box:view-box;transform-origin:50% 50%}
+.scg .scg-at{transform-origin:0 0}
+.scg .scg-corner{transform-origin:18.72px 18.72px}
 .scg-aura{animation:scg-breathe 6s linear infinite}
 .scg-turn{animation:scg-turn 60s linear infinite}
 .scg-m-pulse{animation:scg-pulse 2.4s ease-in-out infinite}
@@ -20,17 +24,22 @@
 @keyframes scg-break-a{0%{transform:translate(-1.2px,-.8px)}}
 @keyframes scg-break-b{0%{transform:translate(1.2px,.8px)}}
 /* own */
+}
 .scg[data-motion=off] *,[data-scg-motion=off] .scg *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.scg:not([data-motion=on]) *{animation:none!important}}
 .scg[data-paused] :not(.scg-m-crystallize,.scg-m-fracture>*){animation-play-state:paused!important}
+/* ground */
 @media (forced-colors:active){
 .scg:not([data-sealed]){color:CanvasText!important;stroke:CanvasText!important}
 .scg:not([data-sealed]) :is([fill^="url("],[fill=currentColor]){fill:CanvasText}
+.scg:not([data-sealed]) [stroke^="url("]{stroke:CanvasText}
 .scg:not([data-sealed]) .scg-aura{display:none}
 }
 .scg-button{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-width:32px;min-height:32px;padding:6px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;cursor:pointer}
-.scg-button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
-.scg-button:active{background:color-mix(in srgb,currentColor 20%,transparent)}
+/* A finger needs more room than a mouse. */
+@media (any-pointer:coarse){.scg-button{min-width:44px;min-height:44px}}
+.scg-button:hover{background:rgba(128,128,128,.16);background:color-mix(in srgb,currentColor 10%,transparent)}
+.scg-button:active{background:rgba(128,128,128,.3);background:color-mix(in srgb,currentColor 20%,transparent)}
 .scg-button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px currentColor}
 /* High contrast removes box-shadow. */
 @media (forced-colors:active){.scg-button[aria-pressed=true]{border:2px solid Highlight;padding:4px}}
