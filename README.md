@@ -1,4 +1,4 @@
-# @spacechild/glyphs
+# @spacechild.love/glyphs
 
 Small living marks for interfaces. They can move, they always have a still pose, and they show only the state your app gives them.
 
@@ -27,9 +27,9 @@ Then open `dist/preview.html` to see everything.
 ## React
 
 ```jsx
-import "@spacechild/glyphs/motion.css";
-import { developmentSigil, stopGlyph } from "@spacechild/glyphs";
-import { Glyph, GlyphButton, GlyphMotion } from "@spacechild/glyphs/react";
+import "@spacechild.love/glyphs/motion.css";
+import { developmentSigil, stopGlyph } from "@spacechild.love/glyphs";
+import { Glyph, GlyphButton, GlyphMotion } from "@spacechild.love/glyphs/react";
 
 <Glyph glyph={developmentSigil} size={48} />
 <Glyph glyph={developmentSigil} state="running" progress={0.62} title="Building, 62 percent" />
@@ -58,7 +58,7 @@ Copy an SVG from `dist/svg/` into your page and load `dist/motion.css`. Without 
 
 Inside an `<img>` the working glyphs are always black. On a dark page paste them inline, or save a coloured copy made with `toSvg(stopGlyph, { color: "white" })`.
 
-`toSvg(glyph, options)` writes the same SVG as text. Its `uid` option sets the id. `pauseAllWhenHidden()` from `@spacechild/glyphs/pause` pauses what is off screen.
+`toSvg(glyph, options)` writes the same SVG as text. Its `uid` option sets the id. `pauseAllWhenHidden()` from `@spacechild.love/glyphs/pause` pauses what is off screen.
 
 ## Add or change a mark
 

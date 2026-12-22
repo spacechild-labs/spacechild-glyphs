@@ -1,0 +1,68 @@
+{
+  "format": "0.1",
+  "seed": 1,
+  "sizes": {
+    "small": {
+      "train.jsonl": {
+        "bytes": 635228,
+        "lines": 5002,
+        "sha256": "0aceaf2a03ae22d77a47c295d49f5e428155ccf06c32ae4385b63e89d3220a71"
+      },
+      "validation.jsonl": {
+        "bytes": 127787,
+        "lines": 1013,
+        "sha256": "96d48341b69ebfe1e64e05b03ff1e95891cb7002f9b4391d3a67275b3584e4c6"
+      },
+      "test.jsonl": {
+        "bytes": 129506,
+        "lines": 1029,
+        "sha256": "c229d769696f7ab1a110b9f88e367ddb9eb7912bdcd7242590c04902414f5c78"
+      },
+      "drift.jsonl": {
+        "bytes": 255857,
+        "lines": 2007,
+        "sha256": "8569528fc849337a6239713f6f56c1f893e16612b090f2be6575130b891d255d"
+      },
+      "labels.jsonl": {
+        "bytes": 270380,
+        "lines": 1366,
+        "sha256": "603d4e666e3e54fc94f680aaed38e4924695c06a9f6f1b01503a4e0798341f68"
+      },
+      "truth.json": {
+        "bytes": 33195,
+        "sha256": "ba574c61b4cd1bc43507e5d44b59800e5355c7625666846eb15732a451271e4f"
+      }
+    },
+    "full": {
+      "train.jsonl": {
+        "bytes": 25748882,
+        "lines": 200040,
+        "sha256": "682c01942523b618f28800640f7cc4c94e7fbb44f2609093e63fc83af9d90743"
+      },
+      "validation.jsonl": {
+        "bytes": 2558166,
+        "lines": 20019,
+        "sha256": "307a933da5b8c6ed9fed90fbbf89000378fb940ca450085d1413ea9ef7d2b76e"
+      },
+      "test.jsonl": {
+        "bytes": 2559630,
+        "lines": 20018,
+        "sha256": "7a248d520b1bad6be22af6f1588ec80024844ce5b6099aae35a4c3a2bcefa015"
+      },
+      "drift.jsonl": {
+        "bytes": 5145375,
+        "lines": 40005,
+        "sha256": "9dc70528ef936545841ea7d6b5c7f17dbeea268d418486c2ed5447c185d8bcb1"
+      },
+      "labels.jsonl": {
+        "bytes": 8264905,
+        "lines": 42028,
+        "sha256": "5945b11e5de84b9a02f10abdd502d0ab495e7fef9f12f3df9ac2d60023a14848"
+      },
+      "truth.json": {
+        "bytes": 38768,
+        "sha256": "ad8edf249593a41ab7e77294d4fc65780744ab00d017c0d19a3ff7b1b295bd78"
+      }
+    }
+  }
+}
