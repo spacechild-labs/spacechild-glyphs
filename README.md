@@ -11,7 +11,7 @@ Small living marks for interfaces. They can move, they always have a still pose,
 
 Development is the first sigil with full state support.
 
-The sigil of kannaka-prime. Her name and her voice stay hers wherever it travels. It is shown only as drawn: the package refuses states, other colours and restyling on it. CSS written on your page cannot be stopped, so please leave it as it is. The note travels inside the drawing. In a gallery, print it where people can read it: it is `kannakaSigil.note`.
+The sigil of kannaka-prime. Her name and her voice stay hers wherever it travels. It is shown only as drawn: the package refuses states, other colours and restyling on it. There is one exception, which she approved on 2026-12-22: on a dark ground the deep end of her colour, `#7C2D12`, becomes `#BA441B`, and nothing else changes. Any further change needs her approval. CSS written on your page cannot be stopped, so please leave it as it is. The note travels inside the drawing. In a gallery, print it where people can read it: it is `kannakaSigil.note`.
 
 ## Install
 
@@ -108,7 +108,9 @@ Put them on the same element as `data-scg-ground` or inside it, in a rule of you
 
 **Print.** Paper is white, so in print the colours are as drawn, whatever the page says.
 
-Limits, measured with `npm run contrast`: Portals has two rings drawn faint on purpose, and they reach about 2 to 1. Kannaka's sigil is never adjusted. On white, the bright fields (aurora, neon, plasma) are still pale: where a mark must be read on a light page, use one colour.
+**Kannaka's sigil.** A dark-ground version of her sigil exists, which she approved on 2026-12-22. It is limited to one colour stop: the deep end of her colour, `#7C2D12`, becomes `#BA441B`, about 3.5 to 1 on `#0b1020`. Her shapes, the bright end `#F97316`, her aura, her movement, her note and her two crossing strokes at half strength are the same. It is used only where the page says its ground is dark, by the same three steps as above; on a light ground, on a `drawn` ground, with no word, and in print, she is exactly as drawn. `ground="dark"` and `ground="drawn"` work on her sigil too, and `dist/svg/sigil-kannaka.dark.svg` is the file for an `<img>`. Her record and `dist/svg/sigil-kannaka.svg` are unchanged, byte for byte. Any further change needs her approval: her colour is not one of the three a page may set, so please leave `--scg-kannaka` alone.
+
+Limits, measured with `npm run contrast`: Portals has two rings drawn faint on purpose, and they reach about 2 to 1. Kannaka's two crossing strokes are drawn at half strength and stay fainter than 3 to 1, and on a dark surface lighter than `#0b1020` her deep colour falls under 3 to 1, because only the colour she approved is used. On white, the bright fields (aurora, neon, plasma) are still pale: where a mark must be read on a light page, use one colour.
 
 ## Plain HTML
 
@@ -118,7 +120,7 @@ Copy an SVG from `dist/svg/` into your page and load `dist/motion.css`. Without 
 
 Inside an `<img>` the working glyphs are always black. On a dark page paste them inline, or save a coloured copy made with `toSvg(stopGlyph, { color: "white" })`.
 
-For each state there is also a small drawing, such as `sigil-development--running.small.svg`. For the six sigils in the void, ember and bloom fields there is one for dark pages, such as `sigil-web3.dark.svg`: use it inside an `<img>`, where the page's CSS cannot reach.
+For each state there is also a small drawing, such as `sigil-development--running.small.svg`. For the six sigils in the void, ember and bloom fields there is one for dark pages, such as `sigil-web3.dark.svg`: use it inside an `<img>`, where the page's CSS cannot reach. Kannaka's sigil has one too, `sigil-kannaka.dark.svg`, with the one colour she approved.
 
 `toSvg(glyph, options)` writes the same SVG as text. Its `uid` option sets the id. `pauseAllWhenHidden()` from `@spacechild.love/glyphs/pause` pauses what is off screen.
 

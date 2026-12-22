@@ -102,8 +102,15 @@ async function portable(browser) {
     app.innerHTML = "<div data-scg-ground=dark>" + all.toSvg(all.web3Sigil, { uid: "g1" }) + all.toSvg(all.kannakaSigil, { uid: "g2" }) + "</div><div data-scg-ground=drawn>" + all.toSvg(all.web3Sigil, { uid: "g3" }) + "</div>" +
       "<div style='color-scheme:dark'>" + all.toSvg(all.web3Sigil, { uid: "g4" }) + all.toSvg(all.kannakaSigil, { uid: "g5" }) + "</div><div>" + all.toSvg(all.web3Sigil, { uid: "g6" }) + "</div>";
     return [...app.querySelectorAll("svg")].map(s => getComputedStyle([...s.querySelectorAll("stop")].pop()).stopColor.replace(/\\s/g, "")); })()`);
-  assert.deepEqual(ground, ["rgb(57,91,238)", "rgb(124,45,18)", "rgb(2,6,23)", has["light-dark()"] ? "rgb(57,91,238)" : "rgb(2,6,23)", "rgb(124,45,18)", "rgb(2,6,23)"], `${browser.name}: ground`);
-  ok(`a dark ground lifts the void field, ${has["light-dark()"] ? "so does the page's own dark colour scheme, " : ""}drawn and no word leave it, and Kannaka's is untouched`);
+  // Kannaka's deep colour is lifted on a dark ground to the one colour she approved, by the same words.
+  assert.deepEqual(ground, ["rgb(57,91,238)", "rgb(186,68,27)", "rgb(2,6,23)", has["light-dark()"] ? "rgb(57,91,238)" : "rgb(2,6,23)", has["light-dark()"] ? "rgb(186,68,27)" : "rgb(124,45,18)", "rgb(2,6,23)"], `${browser.name}: ground`);
+  const hers = await browser.run(`(() => { const { all } = kit, app = document.getElementById("app");
+    app.innerHTML = all.toSvg(all.kannakaSigil, { uid: "h1" }) + "<div data-scg-ground=dark><div data-scg-ground=light>" + all.toSvg(all.kannakaSigil, { uid: "h2" }) + "</div><div data-scg-ground=drawn>" + all.toSvg(all.kannakaSigil, { uid: "h3" }) + "</div>" +
+      all.toSvg(all.kannakaSigil, { uid: "h4", ground: "drawn" }) + all.toSvg(all.kannakaSigil, { uid: "h5" }) + "</div>" + all.toSvg(all.kannakaSigil, { uid: "h6", ground: "dark" });
+    return [...app.querySelectorAll("svg")].map(s => [...s.querySelectorAll("stop")].map(e => getComputedStyle(e).stopColor.replace(/\\s/g, "")).concat([...s.querySelectorAll("path[opacity]")].map(e => getComputedStyle(e).opacity)).join(" ")); })()`);
+  const asDrawn = "rgb(249,115,22) rgb(124,45,18) 0.5 0.5", onDark = "rgb(249,115,22) rgb(186,68,27) 0.5 0.5";
+  assert.deepEqual(hers, [asDrawn, asDrawn, asDrawn, asDrawn, onDark, onDark], `${browser.name}: Kannaka's sigil`);
+  ok(`a dark ground lifts the void field, ${has["light-dark()"] ? "so does the page's own dark colour scheme, " : ""}drawn and no word leave it; Kannaka's deep colour is #BA441B on a dark ground and as drawn on light, drawn and no word, with her bright end and half-strength strokes the same`);
 }
 
 const profileDir = (name) => mkdtempSync(join(tmpdir(), `glyphs-${name}-`));

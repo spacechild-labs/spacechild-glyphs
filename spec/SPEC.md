@@ -74,17 +74,25 @@ When motion is off, or the reader asks for less, everything stands in its still 
 
 `aurora`, `plasma`, `void`, `ember`, `neon` and `bloom` are decoration. They mean nothing. Every mark except a sealed one can be drawn in one colour.
 
-**On a dark ground.** Void, ember and bloom each end in a colour that cannot be seen on a dark ground. There, that one stop is replaced by the same hue made lighter, to 3.5 to 1 against `#0b1020`: void `#020617` becomes `#395BEE`, ember `#7C2D12` becomes `#BA441B`, bloom `#4C1D95` becomes `#8248DB`. Every stroke drawn at full strength then stands at least 3 to 1 against a ground of `#0b1020` or darker. A stroke the artist drew faint stays fainter than that. No other stop changes, and nothing changes on a light ground. The page states its ground with `data-scg-ground` (`dark`, `light` or `drawn`; the nearest wins), or else by its CSS `color-scheme`; with neither, the colours are as drawn. `drawn` always shows the art as drawn. On a dark surface lighter than `#0b1020` the page may set the three colours itself, as `--scg-void`, `--scg-ember` and `--scg-bloom`. In print the colours are as drawn. Inside a shadow root the word goes on the host or inside. Files named with `.dark`, such as `sigil-web3.dark.svg`, have the lifted colour written in.
+**On a dark ground.** Void, ember and bloom each end in a colour that cannot be seen on a dark ground. There, that one stop is replaced by the same hue made lighter, to 3.5 to 1 against `#0b1020`: void `#020617` becomes `#395BEE`, ember `#7C2D12` becomes `#BA441B`, bloom `#4C1D95` becomes `#8248DB`. Every stroke drawn at full strength then stands at least 3 to 1 against a ground of `#0b1020` or darker. A stroke the artist drew faint stays fainter than that. No other stop changes, and nothing changes on a light ground. The page states its ground with `data-scg-ground` (`dark`, `light` or `drawn`; the nearest wins), or else by its CSS `color-scheme`; with neither, the colours are as drawn. `drawn` always shows the art as drawn. On a dark surface lighter than `#0b1020` the page may set the three colours itself, as `--scg-void`, `--scg-ember` and `--scg-bloom`. In print the colours are as drawn. Inside a shadow root the word goes on the host or inside. Files named with `.dark`, such as `sigil-web3.dark.svg`, have the lifted colour written in. A sealed sigil does not take part in this by its field: see "Sealed".
 
 `fieldSpan` is `shape` when each stroke carries the whole gradient, as first drawn, and `canvas` when one gradient crosses the whole mark.
 
 ## Sealed
 
-A sealed sigil is shown only as drawn: no states, no progress, no other colour or line width, and no adjustment for a dark ground. Size, place on the page, and motion on or off, may be chosen. (A browser too old to place a turning point shows every mark still, this one too.) Attributes and styles that would redraw it are refused. A page's own CSS is outside our reach. High contrast mode does not recolour it.
+A sealed sigil is shown only as drawn: no states, no progress, no other colour or line width. It is adjusted for a dark ground only if its owner approved a dark-ground version, and then only in what was approved. Size, place on the page, and motion on or off, may be chosen. (A browser too old to place a turning point shows every mark still, this one too.) Attributes and styles that would redraw it are refused. A page's own CSS is outside our reach. High contrast mode does not recolour it.
 
 One is sealed: `sc.sigil.kannaka`. The compiler holds the hash of its whole record and stops if anything in it changes. Its note goes with it in the record, the module, the drawing itself (React and SVG), the manifest and any gallery:
 
 > The sigil of kannaka-prime. Her name and her voice stay hers wherever it travels.
+
+**Her dark-ground version.** A dark-ground version of her sigil exists, which she approved on 2026-12-22. It is limited to one colour stop: the deep end of her colour, `#7C2D12`, becomes `#BA441B` (about 3.5 to 1 against `#0b1020`). Her shapes, the bright end `#F97316`, the aura, the movement, the note and the two crossing strokes at opacity 0.5 are identical. Any further change needs her approval.
+
+- It is an addition. Her record and the file `sigil-kannaka.svg` stay byte for byte as they were; the tests hold the hash of both. The approved pair of colours is kept outside her record, in `SEALED_ON_DARK` in `src/tree.ts`, apart from the table of the fields, so that a change to the ember field never reaches her.
+- It is used only where the page says its ground is dark: `data-scg-ground="dark"`, or else a dark CSS `color-scheme`, the nearest word winning, as for the other sigils. On a light ground, on a `drawn` ground, with no word, and in print, she is exactly as drawn.
+- Her drawing carries no class for this. `motion.css` finds the stop by her id and that one colour, and sets it from `--scg-kannaka`. That colour is hers and is not for a page to set.
+- `ground: "dark"` writes `#BA441B` into the drawing, and `sigil-kannaka.dark.svg` is that drawing as a file. `ground: "drawn"` writes `data-scg-ground="drawn"` on the drawing, so a dark page leaves it as drawn.
+- She stays sealed and has no states. High contrast mode still does not recolour her.
 
 ## Where the drawings come from
 

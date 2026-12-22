@@ -42,7 +42,7 @@ export interface GlyphData {
   readonly mark?: StateMark;
   readonly states?: Readonly<Partial<Record<GlyphState, StateMark>>>;
   readonly stateFigure?: readonly Shape[];
-  /** Drawn one way only: no states, no recolouring. */
+  /** Drawn one way only: no states, no recolouring. The one exception is a version for a dark ground that its owner approved; see SEALED_ON_DARK. */
   readonly sealed?: true;
   readonly note?: string;
 }

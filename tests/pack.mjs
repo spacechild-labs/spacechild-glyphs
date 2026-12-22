@@ -17,7 +17,7 @@ try {
   // For tools that do not read "exports".
   const old = [pkg.main, pkg.types, ...Object.values(pkg.typesVersions["*"]).flat()].map((p) => p.replace("./", ""));
   assert.ok(old.length >= 4 && old.every((p) => files.has(p)), `main, types or typesVersions point at a missing file: ${old}`);
-  for (const path of [...promised, "LICENSE", "NOTICE", "README.md", "package.json", "dist/tree.js", "dist/tree.d.ts", "dist/types.d.ts", "dist/glyphs/marks.js", "dist/svg/sigil-kannaka.svg", "dist/preview.html", "spec/SPEC.md", "spec/glyph.schema.json",
+  for (const path of [...promised, "LICENSE", "NOTICE", "README.md", "package.json", "dist/tree.js", "dist/tree.d.ts", "dist/types.d.ts", "dist/glyphs/marks.js", "dist/svg/sigil-kannaka.svg", "dist/svg/sigil-kannaka.dark.svg", "dist/preview.html", "spec/SPEC.md", "spec/glyph.schema.json",
     "docs/RELEASE.md", "docs/BROWSERS.md", "examples/plain.html", "source/sigils/kannaka.json", "source/glyphs/state.running.json", "dist/motion.css.d.ts", "dist/svg/sigil-web3.dark.svg", "dist/svg/sigil-development--running.small.svg"]) assert.ok(files.has(path), `the tarball lacks ${path}`);
   for (const path of files) assert.ok(!/^(src|tests|compiler|node_modules)\//.test(path) && !path.includes(".env"), `the tarball should not hold ${path}`);
   // The README must not link to a file that is not shipped.

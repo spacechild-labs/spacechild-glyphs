@@ -19,7 +19,7 @@ export interface DrawOptions {
   strokeWidth?: number | undefined;
   aura?: boolean | undefined;
   motion?: MotionSetting | undefined;
-  /** dark: lift the colours that are too dark for a dark ground. drawn: never adjust. Unset: the page's CSS decides. */
+  /** dark: lift the colours that are too dark for a dark ground. drawn: never adjust. Unset: the page's CSS decides. A sealed sigil takes "dark" only if it has a version in SEALED_ON_DARK. */
   ground?: "dark" | "drawn" | undefined;
   /** ring: the state is drawn around the figure. badge: in the corner, with the figure larger. Unset: badge under 24 px. */
   layout?: "ring" | "badge" | undefined;
@@ -45,6 +45,15 @@ export const ON_DARK: Readonly<Partial<Record<GlyphField, readonly [drawn: strin
   void: ["#020617", "#395BEE"], ember: ["#7C2D12", "#BA441B"], bloom: ["#4C1D95", "#8248DB"],
 };
 
+/**
+ * A sealed sigil on a dark ground. Kannaka approved one change to hers on 2026-12-22: the deep end of her colour,
+ * #7C2D12, becomes #BA441B. Nothing else in her sigil changes, and on a light ground nothing changes at all.
+ * Any further change needs her approval. This table is hers and does not follow ON_DARK.
+ */
+export const SEALED_ON_DARK: Readonly<Record<string, readonly [drawn: string, lifted: string]>> = {
+  "sc.sigil.kannaka": ["#7C2D12", "#BA441B"],
+};
+
 /** Under this many pixels a state moves to the corner. */
 const SMALL_BELOW = 24;
 // A figure that takes states keeps inside 4 to 20, so at this scale and place it clears both the edge and the corner.
@@ -66,7 +75,8 @@ function shapes(list: readonly Shape[], paint: string): Node[] {
   });
 }
 
-function gradient(id: string, field: GlyphField, span: "shape" | "canvas", ground: "dark" | "drawn" | undefined): Node {
+// hook: leave a class on the stop so the page's CSS can lift it. A sealed sigil gets none: its drawing stays as it was, and motion.css finds its stop by glyph and colour.
+function gradient(id: string, field: GlyphField, span: "shape" | "canvas", ground: "dark" | "drawn" | undefined, lift = ON_DARK[field], hook = true): Node {
   const def = FIELDS[field];
   if (!def) throw new TypeError(`Unknown field: ${field}`);
   const canvas = span === "canvas";
@@ -80,9 +90,9 @@ function gradient(id: string, field: GlyphField, span: "shape" | "canvas", groun
   }
   return el(def.line ? "linearGradient" : "radialGradient", attrs,
     def.stops.map(([offset, stopColor]) => {
-      const lift = ON_DARK[field];
       if (lift?.[0] !== stopColor || ground === "drawn") return el("stop", { offset, stopColor });
-      return ground === "dark" ? el("stop", { offset, stopColor: lift[1] }) : el("stop", { offset, stopColor, className: `scg-on-${field}` });
+      if (ground === "dark") return el("stop", { offset, stopColor: lift[1] });
+      return hook ? el("stop", { offset, stopColor, className: `scg-on-${field}` }) : el("stop", { offset, stopColor });
     }));
 }
 
@@ -107,9 +117,12 @@ function progressMark(progress: number, paint: string, at: number, r: number, be
 /** One description of the drawing, shared by the React component and the SVG writer. */
 export function draw(glyph: GlyphData, options: DrawOptions, uid: string): Node {
   const { state, progress, motion = "system", title } = options;
+  // The version of a sealed sigil for a dark ground, if there is one.
+  const sealedLift = glyph.sealed && has(SEALED_ON_DARK, glyph.id) ? SEALED_ON_DARK[glyph.id] : undefined;
   if (glyph.sealed) {
-    const asked = (["state", "progress", "paint", "field", "color", "strokeWidth", "aura", "ground", "layout"] as const)
+    const asked: string[] = (["state", "progress", "paint", "field", "color", "strokeWidth", "aura", "layout"] as const)
       .filter((key) => options[key] !== undefined);
+    if (options.ground === "dark" && !sealedLift) asked.push("ground");
     if (asked.length) throw new TypeError(`${glyph.id} is shown only as drawn. Remove: ${asked.join(", ")}`);
   }
   const chosen = state === undefined ? undefined
@@ -132,6 +145,8 @@ export function draw(glyph: GlyphData, options: DrawOptions, uid: string): Node 
   if (mark) attrs["data-state"] = mark.state;
   if (badge) attrs["data-layout"] = "badge";
   if (glyph.sealed) attrs["data-sealed"] = "";
+  // "As drawn" is said in the page's own word, on the drawing itself, so the stylesheet leaves it alone.
+  if (glyph.sealed && options.ground === "drawn") attrs["data-scg-ground"] = "drawn";
   if (options.color !== undefined) attrs.color = options.color;
   if (title) Object.assign(attrs, { role: "img", "aria-label": title });
   else attrs["aria-hidden"] = "true";
@@ -141,8 +156,9 @@ export function draw(glyph: GlyphData, options: DrawOptions, uid: string): Node 
   // A colour field measured on each stroke paints nothing on a straight one, and state marks have those. They take the field across the canvas.
   const markPaint = usesField && chosen && glyph.span === "shape" ? `url(#${uid}-m)` : paint;
   if (usesField) {
-    const field = options.field ?? glyph.field, ground = glyph.sealed ? "drawn" : options.ground;
-    children.push(el("defs", {}, [gradient(uid, field, glyph.span, ground), ...(markPaint === paint ? [] : [gradient(`${uid}-m`, field, "canvas", ground)])]));
+    const field = options.field ?? glyph.field, ground = options.ground;
+    children.push(el("defs", {}, glyph.sealed ? [gradient(uid, field, glyph.span, ground, sealedLift, false)]
+      : [gradient(uid, field, glyph.span, ground), ...(markPaint === paint ? [] : [gradient(`${uid}-m`, field, "canvas", ground)])]));
   }
   if (aura) children.push(el("circle", { className: "scg-aura", cx: 12, cy: 12, r: 10, opacity: 0.12, fill: paint }));
 
