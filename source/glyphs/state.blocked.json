@@ -1,0 +1,32 @@
+{
+  "spec": "0.1",
+  "id": "sc.glyph.state.blocked",
+  "kind": "glyph",
+  "category": "state",
+  "revision": 1,
+  "name": "Blocked",
+  "means": "Something stands in the way",
+  "field": "neon",
+  "fieldSpan": "canvas",
+  "aura": false,
+  "turnSeconds": 0,
+  "figure": [],
+  "state": "blocked",
+  "motion": "rest",
+  "mark": [
+    {
+      "shape": "circle",
+      "cx": 12,
+      "cy": 12,
+      "r": 10
+    },
+    {
+      "shape": "path",
+      "d": "M2 12h20"
+    }
+  ],
+  "dim": true,
+  "provenance": {
+    "source": "Original to this package"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "spec": "0.1",
+  "id": "sc.sigil.web3",
+  "kind": "sigil",
+  "revision": 1,
+  "name": "Web3",
+  "means": "The field of linked ledgers",
+  "field": "void",
+  "fieldSpan": "shape",
+  "aura": true,
+  "turnSeconds": 60,
+  "figure": [
+    {
+      "shape": "circle",
+      "cx": 6,
+      "cy": 12,
+      "r": 2
+    },
+    {
+      "shape": "circle",
+      "cx": 18,
+      "cy": 12,
+      "r": 2
+    },
+    {
+      "shape": "path",
+      "d": "M8 12c2-3 6-3 8 0",
+      "dash": [
+        20
+      ],
+      "move": {
+        "property": "dashOffset",
+        "values": [
+          20,
+          0
+        ],
+        "seconds": 2
+      }
+    }
+  ],
+  "provenance": {
+    "source": "Dream Sigils",
+    "file": "client/src/components/space-child-sigils.tsx",
+    "commit": "2922d51",
+    "sha256": "fff29d15aa6f74f9767f431509ea69919cf2b481dfe9aa6cb9119d701a0c0c8c",
+    "export": "Web3Sigil"
+  }
+}

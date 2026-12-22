@@ -1,0 +1,35 @@
+{
+  "spec": "0.1",
+  "id": "sc.sigil.hardware",
+  "kind": "sigil",
+  "revision": 1,
+  "name": "Hardware",
+  "means": "The field of machines",
+  "field": "void",
+  "fieldSpan": "canvas",
+  "aura": false,
+  "turnSeconds": 0,
+  "figure": [
+    {
+      "shape": "path",
+      "d": "M12 4v12"
+    },
+    {
+      "shape": "path",
+      "d": "M6 16c2 4 10 4 12 0"
+    },
+    {
+      "shape": "circle",
+      "cx": 12,
+      "cy": 4,
+      "r": 1.5
+    }
+  ],
+  "provenance": {
+    "source": "Dream Sigils",
+    "file": "client/src/components/space-child-sigils.tsx",
+    "commit": "2922d51",
+    "sha256": "fff29d15aa6f74f9767f431509ea69919cf2b481dfe9aa6cb9119d701a0c0c8c",
+    "export": "HardwareSigil"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "spec": "0.1",
+  "id": "sc.glyph.run",
+  "kind": "glyph",
+  "category": "action",
+  "revision": 1,
+  "name": "Run",
+  "means": "Start the work",
+  "field": "neon",
+  "fieldSpan": "canvas",
+  "aura": false,
+  "turnSeconds": 0,
+  "figure": [
+    {
+      "shape": "path",
+      "d": "M8 19V5l11 7-6.5 4.1"
+    }
+  ],
+  "provenance": {
+    "source": "Original to this package"
+  }
+}

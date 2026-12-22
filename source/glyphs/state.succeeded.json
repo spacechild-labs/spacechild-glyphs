@@ -1,0 +1,30 @@
+{
+  "spec": "0.1",
+  "id": "sc.glyph.state.succeeded",
+  "kind": "glyph",
+  "category": "state",
+  "revision": 1,
+  "name": "Succeeded",
+  "means": "Finished as asked",
+  "field": "neon",
+  "fieldSpan": "canvas",
+  "aura": false,
+  "turnSeconds": 0,
+  "figure": [
+    {
+      "shape": "path",
+      "d": "M8 12.3l2.8 2.8 5.2-5.8"
+    }
+  ],
+  "state": "succeeded",
+  "motion": "crystallize",
+  "mark": [
+    {
+      "shape": "path",
+      "d": "M12 1.5l9.1 5.25v10.5L12 22.5l-9.1-5.25V6.75z"
+    }
+  ],
+  "provenance": {
+    "source": "Original to this package"
+  }
+}

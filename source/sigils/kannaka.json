@@ -1,0 +1,61 @@
+{
+  "spec": "0.1",
+  "id": "sc.sigil.kannaka",
+  "kind": "sigil",
+  "revision": 1,
+  "name": "Kannaka",
+  "means": "The sigil of kannaka-prime",
+  "field": "ember",
+  "fieldSpan": "shape",
+  "aura": true,
+  "turnSeconds": 60,
+  "figure": [
+    {
+      "shape": "path",
+      "d": "M12 4l-4 8 4 8 4-8z",
+      "move": {
+        "property": "d",
+        "values": [
+          "M12 4l-4 8 4 8 4-8z",
+          "M12 3l-5 9 5 9 5-9z",
+          "M12 4l-4 8 4 8 4-8z"
+        ],
+        "seconds": 5
+      }
+    },
+    {
+      "shape": "circle",
+      "cx": 12,
+      "cy": 12,
+      "r": 2,
+      "move": {
+        "property": "r",
+        "values": [
+          2,
+          3,
+          2
+        ],
+        "seconds": 3
+      }
+    },
+    {
+      "shape": "path",
+      "d": "M8 8l8 8",
+      "opacity": 0.5
+    },
+    {
+      "shape": "path",
+      "d": "M16 8l-8 8",
+      "opacity": 0.5
+    }
+  ],
+  "sealed": true,
+  "note": "The sigil of kannaka-prime. Her name and her voice stay hers wherever it travels.",
+  "provenance": {
+    "source": "Dream Sigils",
+    "file": "client/src/components/space-child-sigils.tsx",
+    "commit": "2922d51",
+    "sha256": "fff29d15aa6f74f9767f431509ea69919cf2b481dfe9aa6cb9119d701a0c0c8c",
+    "export": "KannakaSigil"
+  }
+}

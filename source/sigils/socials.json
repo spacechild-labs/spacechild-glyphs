@@ -1,0 +1,51 @@
+{
+  "spec": "0.1",
+  "id": "sc.sigil.socials",
+  "kind": "sigil",
+  "revision": 1,
+  "name": "Socials",
+  "means": "The field of people and company",
+  "field": "neon",
+  "fieldSpan": "shape",
+  "aura": true,
+  "turnSeconds": 60,
+  "figure": [
+    {
+      "shape": "circle",
+      "cx": 8,
+      "cy": 10,
+      "r": 1.5
+    },
+    {
+      "shape": "circle",
+      "cx": 16,
+      "cy": 10,
+      "r": 1.5
+    },
+    {
+      "shape": "circle",
+      "cx": 12,
+      "cy": 6,
+      "r": 1.5
+    },
+    {
+      "shape": "path",
+      "d": "M8 10c2-3 6-3 8 0"
+    },
+    {
+      "shape": "path",
+      "d": "M8 10c2-3 2-5 4-4"
+    },
+    {
+      "shape": "path",
+      "d": "M16 10c-2-3-2-5-4-4"
+    }
+  ],
+  "provenance": {
+    "source": "Dream Sigils",
+    "file": "client/src/components/space-child-sigils.tsx",
+    "commit": "2922d51",
+    "sha256": "fff29d15aa6f74f9767f431509ea69919cf2b481dfe9aa6cb9119d701a0c0c8c",
+    "export": "SocialsSigil"
+  }
+}

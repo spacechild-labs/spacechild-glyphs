@@ -1,0 +1,26 @@
+{
+  "spec": "0.1",
+  "id": "sc.glyph.pause",
+  "kind": "glyph",
+  "category": "action",
+  "revision": 1,
+  "name": "Pause",
+  "means": "Hold the work where it is",
+  "field": "neon",
+  "fieldSpan": "canvas",
+  "aura": false,
+  "turnSeconds": 0,
+  "figure": [
+    {
+      "shape": "path",
+      "d": "M9 5c-1.2 4-1.2 10 0 14"
+    },
+    {
+      "shape": "path",
+      "d": "M15 5c1.2 4 1.2 10 0 14"
+    }
+  ],
+  "provenance": {
+    "source": "Original to this package"
+  }
+}

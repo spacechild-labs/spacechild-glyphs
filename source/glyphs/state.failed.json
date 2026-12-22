@@ -1,0 +1,38 @@
+{
+  "spec": "0.1",
+  "id": "sc.glyph.state.failed",
+  "kind": "glyph",
+  "category": "state",
+  "revision": 1,
+  "name": "Failed",
+  "means": "Broke before it finished",
+  "field": "neon",
+  "fieldSpan": "canvas",
+  "aura": false,
+  "turnSeconds": 0,
+  "figure": [],
+  "state": "failed",
+  "motion": "fracture",
+  "mark": [
+    {
+      "shape": "path",
+      "d": "M20.83 7.31A10 10 0 0 1 9.75 21.74"
+    },
+    {
+      "shape": "path",
+      "d": "M3.17 16.69A10 10 0 0 1 14.25 2.26"
+    },
+    {
+      "shape": "path",
+      "d": "M9 9l6 6"
+    },
+    {
+      "shape": "path",
+      "d": "M15 9l-6 6"
+    }
+  ],
+  "dim": true,
+  "provenance": {
+    "source": "Original to this package"
+  }
+}

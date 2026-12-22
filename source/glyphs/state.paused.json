@@ -1,0 +1,38 @@
+{
+  "spec": "0.1",
+  "id": "sc.glyph.state.paused",
+  "kind": "glyph",
+  "category": "state",
+  "revision": 1,
+  "name": "Paused",
+  "means": "Held, can go on",
+  "field": "neon",
+  "fieldSpan": "canvas",
+  "aura": false,
+  "turnSeconds": 0,
+  "figure": [
+    {
+      "shape": "path",
+      "d": "M10 9v6"
+    },
+    {
+      "shape": "path",
+      "d": "M14 9v6"
+    }
+  ],
+  "state": "paused",
+  "motion": "rest",
+  "mark": [
+    {
+      "shape": "path",
+      "d": "M18.69 4.57A10 10 0 0 1 18.69 19.43"
+    },
+    {
+      "shape": "path",
+      "d": "M5.31 19.43A10 10 0 0 1 5.31 4.57"
+    }
+  ],
+  "provenance": {
+    "source": "Original to this package"
+  }
+}

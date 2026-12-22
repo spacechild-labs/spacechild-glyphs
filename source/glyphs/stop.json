@@ -1,0 +1,29 @@
+{
+  "spec": "0.1",
+  "id": "sc.glyph.stop",
+  "kind": "glyph",
+  "category": "action",
+  "revision": 1,
+  "name": "Stop",
+  "means": "End the work",
+  "field": "neon",
+  "fieldSpan": "canvas",
+  "aura": false,
+  "turnSeconds": 0,
+  "figure": [
+    {
+      "shape": "path",
+      "d": "M6 6h12v12H6z"
+    },
+    {
+      "shape": "circle",
+      "cx": 12,
+      "cy": 12,
+      "r": 1.6,
+      "solid": true
+    }
+  ],
+  "provenance": {
+    "source": "Original to this package"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "spec": "0.1",
+  "id": "sc.sigil.research",
+  "kind": "sigil",
+  "revision": 1,
+  "name": "Research",
+  "means": "The field of research and looking closely",
+  "field": "aurora",
+  "fieldSpan": "shape",
+  "aura": true,
+  "turnSeconds": 60,
+  "figure": [
+    {
+      "shape": "circle",
+      "cx": 12,
+      "cy": 12,
+      "r": 7
+    },
+    {
+      "shape": "circle",
+      "cx": 14,
+      "cy": 10,
+      "r": 1,
+      "move": {
+        "property": "cx",
+        "values": [
+          13,
+          15,
+          13
+        ],
+        "seconds": 5
+      }
+    }
+  ],
+  "provenance": {
+    "source": "Dream Sigils",
+    "file": "client/src/components/space-child-sigils.tsx",
+    "commit": "2922d51",
+    "sha256": "fff29d15aa6f74f9767f431509ea69919cf2b481dfe9aa6cb9119d701a0c0c8c",
+    "export": "ResearchSigil"
+  }
+}

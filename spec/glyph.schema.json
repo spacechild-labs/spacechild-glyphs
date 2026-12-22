@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:spacechild:glyphs:schema:0.1",
+  "title": "Space Child glyph record v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["spec", "id", "kind", "revision", "name", "means", "field", "fieldSpan", "aura", "turnSeconds", "figure", "provenance"],
+  "properties": {
+    "spec": { "const": "0.1" },
+    "id": { "type": "string", "maxLength": 64, "pattern": "^sc\\.(sigil|glyph)\\.[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)?$" },
+    "kind": { "enum": ["sigil", "glyph"] },
+    "category": { "enum": ["action", "object", "state"] },
+    "revision": { "type": "integer", "minimum": 1, "maximum": 9999 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "means": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "note": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "sealed": { "const": true },
+    "field": { "enum": ["aurora", "plasma", "void", "ember", "neon", "bloom"] },
+    "fieldSpan": { "enum": ["shape", "canvas"] },
+    "aura": { "type": "boolean" },
+    "turnSeconds": { "enum": [0, 60] },
+    "figure": { "$ref": "#/$defs/shapes" },
+    "state": { "$ref": "#/$defs/state" },
+    "motion": { "$ref": "#/$defs/motion" },
+    "mark": { "$ref": "#/$defs/shapes" },
+    "dim": { "const": true },
+    "states": { "type": "array", "minItems": 1, "maxItems": 9, "uniqueItems": true, "items": { "$ref": "#/$defs/state" } },
+    "stateFigure": { "$ref": "#/$defs/shapes" },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "file": { "type": "string", "maxLength": 160, "pattern": "^[\\w./-]+$" },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "export": { "type": "string", "maxLength": 60, "pattern": "^\\w+$" }
+      }
+    }
+  },
+  "$defs": {
+    "state": { "enum": ["idle", "pending", "running", "paused", "blocked", "succeeded", "failed", "unavailable", "unknown"] },
+    "motion": { "enum": ["rest", "pulse", "orbit", "converge", "expand", "crystallize", "fracture", "transport"] },
+    "coordinate": { "type": "number", "minimum": -4, "maximum": 28 },
+    "path": { "type": "string", "maxLength": 400, "pattern": "^[Mm][MmLlHhVvCcSsQqTtAaZz0-9 ,.-]*$" },
+    "shapes": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/shape" } },
+    "shape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["shape"],
+      "properties": {
+        "shape": { "enum": ["path", "circle", "line"] },
+        "d": { "$ref": "#/$defs/path" },
+        "cx": { "$ref": "#/$defs/coordinate" },
+        "cy": { "$ref": "#/$defs/coordinate" },
+        "r": { "type": "number", "minimum": 0.1, "maximum": 12 },
+        "x1": { "$ref": "#/$defs/coordinate" },
+        "y1": { "$ref": "#/$defs/coordinate" },
+        "x2": { "$ref": "#/$defs/coordinate" },
+        "y2": { "$ref": "#/$defs/coordinate" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "solid": { "const": true },
+        "dash": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "type": "number", "minimum": 0, "maximum": 100 } },
+        "move": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["property", "values", "seconds"],
+          "properties": {
+            "property": { "enum": ["d", "cx", "cy", "r", "opacity", "dash", "dashOffset", "shift"] },
+            "values": { "type": "array", "minItems": 2, "maxItems": 5 },
+            "seconds": { "type": "number", "minimum": 2, "maximum": 60 }
+          }
+        }
+      }
+    }
+  }
+}

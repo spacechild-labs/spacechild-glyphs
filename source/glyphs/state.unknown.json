@@ -1,0 +1,32 @@
+{
+  "spec": "0.1",
+  "id": "sc.glyph.state.unknown",
+  "kind": "glyph",
+  "category": "state",
+  "revision": 1,
+  "name": "Unknown",
+  "means": "No honest word on it yet",
+  "field": "neon",
+  "fieldSpan": "canvas",
+  "aura": false,
+  "turnSeconds": 0,
+  "figure": [],
+  "state": "unknown",
+  "motion": "rest",
+  "mark": [
+    {
+      "shape": "path",
+      "d": "M2.04 11.13A10 10 0 1 1 20.66 17"
+    },
+    {
+      "shape": "circle",
+      "cx": 12,
+      "cy": 21.3,
+      "r": 1.7,
+      "solid": true
+    }
+  ],
+  "provenance": {
+    "source": "Original to this package"
+  }
+}

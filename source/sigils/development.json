@@ -1,0 +1,50 @@
+{
+  "spec": "0.1",
+  "id": "sc.sigil.development",
+  "kind": "sigil",
+  "revision": 1,
+  "name": "Development",
+  "means": "The field of building software",
+  "field": "neon",
+  "fieldSpan": "canvas",
+  "aura": true,
+  "turnSeconds": 60,
+  "figure": [
+    {
+      "shape": "path",
+      "d": "M6 6h10v10"
+    },
+    {
+      "shape": "path",
+      "d": "M6 16h4"
+    }
+  ],
+  "states": [
+    "idle",
+    "pending",
+    "running",
+    "paused",
+    "blocked",
+    "succeeded",
+    "failed",
+    "unavailable",
+    "unknown"
+  ],
+  "stateFigure": [
+    {
+      "shape": "path",
+      "d": "M7.75 7.75h8.5v8.5"
+    },
+    {
+      "shape": "path",
+      "d": "M7.75 16.25h3.4"
+    }
+  ],
+  "provenance": {
+    "source": "Dream Sigils",
+    "file": "client/src/components/space-child-sigils.tsx",
+    "commit": "2922d51",
+    "sha256": "fff29d15aa6f74f9767f431509ea69919cf2b481dfe9aa6cb9119d701a0c0c8c",
+    "export": "DevelopmentSigil"
+  }
+}

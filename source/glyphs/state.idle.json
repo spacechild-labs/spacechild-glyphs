@@ -1,0 +1,27 @@
+{
+  "spec": "0.1",
+  "id": "sc.glyph.state.idle",
+  "kind": "glyph",
+  "category": "state",
+  "revision": 1,
+  "name": "Idle",
+  "means": "Ready, nothing under way",
+  "field": "neon",
+  "fieldSpan": "canvas",
+  "aura": false,
+  "turnSeconds": 0,
+  "figure": [
+    {
+      "shape": "circle",
+      "cx": 12,
+      "cy": 12,
+      "r": 3
+    }
+  ],
+  "state": "idle",
+  "motion": "rest",
+  "mark": [],
+  "provenance": {
+    "source": "Original to this package"
+  }
+}

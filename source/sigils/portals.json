@@ -1,0 +1,70 @@
+{
+  "spec": "0.1",
+  "id": "sc.sigil.portals",
+  "kind": "sigil",
+  "revision": 1,
+  "name": "Portals",
+  "means": "A place to pass through",
+  "field": "void",
+  "fieldSpan": "canvas",
+  "aura": true,
+  "turnSeconds": 60,
+  "figure": [
+    {
+      "shape": "path",
+      "d": "M6 18V8a6 6 0 0 1 12 0v10"
+    },
+    {
+      "shape": "line",
+      "x1": 12,
+      "y1": 18,
+      "x2": 12,
+      "y2": 11
+    },
+    {
+      "shape": "circle",
+      "cx": 12,
+      "cy": 9,
+      "r": 0.75
+    },
+    {
+      "shape": "circle",
+      "cx": 9,
+      "cy": 6,
+      "r": 0.5,
+      "opacity": 0.6,
+      "move": {
+        "property": "opacity",
+        "values": [
+          0.3,
+          0.8,
+          0.3
+        ],
+        "seconds": 3
+      }
+    },
+    {
+      "shape": "circle",
+      "cx": 15,
+      "cy": 7,
+      "r": 0.5,
+      "opacity": 0.6,
+      "move": {
+        "property": "opacity",
+        "values": [
+          0.5,
+          1,
+          0.5
+        ],
+        "seconds": 2.5
+      }
+    }
+  ],
+  "provenance": {
+    "source": "Dream Sigils",
+    "file": "client/src/components/space-child-sigils.tsx",
+    "commit": "2922d51",
+    "sha256": "fff29d15aa6f74f9767f431509ea69919cf2b481dfe9aa6cb9119d701a0c0c8c",
+    "export": "PortalsSigil"
+  }
+}

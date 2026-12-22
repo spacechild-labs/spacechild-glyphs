@@ -1,0 +1,33 @@
+{
+  "spec": "0.1",
+  "id": "sc.glyph.state.unavailable",
+  "kind": "glyph",
+  "category": "state",
+  "revision": 1,
+  "name": "Unavailable",
+  "means": "Cannot be used here",
+  "field": "neon",
+  "fieldSpan": "canvas",
+  "aura": false,
+  "turnSeconds": 0,
+  "figure": [
+    {
+      "shape": "circle",
+      "cx": 12,
+      "cy": 12,
+      "r": 8
+    }
+  ],
+  "state": "unavailable",
+  "motion": "rest",
+  "mark": [
+    {
+      "shape": "path",
+      "d": "M3.5 20.5l17-17"
+    }
+  ],
+  "dim": true,
+  "provenance": {
+    "source": "Original to this package"
+  }
+}

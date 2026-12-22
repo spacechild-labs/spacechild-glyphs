@@ -1,0 +1,47 @@
+{
+  "spec": "0.1",
+  "id": "sc.sigil.art",
+  "kind": "sigil",
+  "revision": 1,
+  "name": "Art",
+  "means": "The field of art and making",
+  "field": "bloom",
+  "fieldSpan": "shape",
+  "aura": true,
+  "turnSeconds": 60,
+  "figure": [
+    {
+      "shape": "path",
+      "d": "M12 4a8 8 0 1 0 0 16"
+    },
+    {
+      "shape": "path",
+      "d": "M9 9l6 6",
+      "move": {
+        "property": "dash",
+        "values": [
+          [
+            1,
+            12
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            1,
+            12
+          ]
+        ],
+        "seconds": 4
+      }
+    }
+  ],
+  "provenance": {
+    "source": "Dream Sigils",
+    "file": "client/src/components/space-child-sigils.tsx",
+    "commit": "2922d51",
+    "sha256": "fff29d15aa6f74f9767f431509ea69919cf2b481dfe9aa6cb9119d701a0c0c8c",
+    "export": "ArtSigil"
+  }
+}

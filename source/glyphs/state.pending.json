@@ -1,0 +1,77 @@
+{
+  "spec": "0.1",
+  "id": "sc.glyph.state.pending",
+  "kind": "glyph",
+  "category": "state",
+  "revision": 1,
+  "name": "Pending",
+  "means": "Waiting to begin",
+  "field": "neon",
+  "fieldSpan": "canvas",
+  "aura": false,
+  "turnSeconds": 0,
+  "figure": [],
+  "state": "pending",
+  "motion": "pulse",
+  "mark": [
+    {
+      "shape": "circle",
+      "cx": 12,
+      "cy": 2.2,
+      "r": 1.35,
+      "solid": true
+    },
+    {
+      "shape": "circle",
+      "cx": 18.93,
+      "cy": 5.07,
+      "r": 1.35,
+      "solid": true
+    },
+    {
+      "shape": "circle",
+      "cx": 21.8,
+      "cy": 12,
+      "r": 1.35,
+      "solid": true
+    },
+    {
+      "shape": "circle",
+      "cx": 18.93,
+      "cy": 18.93,
+      "r": 1.35,
+      "solid": true
+    },
+    {
+      "shape": "circle",
+      "cx": 12,
+      "cy": 21.8,
+      "r": 1.35,
+      "solid": true
+    },
+    {
+      "shape": "circle",
+      "cx": 5.07,
+      "cy": 18.93,
+      "r": 1.35,
+      "solid": true
+    },
+    {
+      "shape": "circle",
+      "cx": 2.2,
+      "cy": 12,
+      "r": 1.35,
+      "solid": true
+    },
+    {
+      "shape": "circle",
+      "cx": 5.07,
+      "cy": 5.07,
+      "r": 1.35,
+      "solid": true
+    }
+  ],
+  "provenance": {
+    "source": "Original to this package"
+  }
+}
