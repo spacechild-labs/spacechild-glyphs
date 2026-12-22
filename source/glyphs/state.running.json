@@ -3,7 +3,7 @@
   "id": "sc.glyph.state.running",
   "kind": "glyph",
   "category": "state",
-  "revision": 1,
+  "revision": 2,
   "name": "Running",
   "means": "Work is under way",
   "field": "neon",
@@ -23,6 +23,19 @@
       "cx": 3.34,
       "cy": 7,
       "r": 2.2,
+      "solid": true
+    }
+  ],
+  "small": [
+    {
+      "shape": "path",
+      "d": "M20 15.2A3.74 3.74 0 1 1 15.46 16.85"
+    },
+    {
+      "shape": "circle",
+      "cx": 15.46,
+      "cy": 16.85,
+      "r": 1.85,
       "solid": true
     }
   ],

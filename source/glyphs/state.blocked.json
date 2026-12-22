@@ -3,7 +3,7 @@
   "id": "sc.glyph.state.blocked",
   "kind": "glyph",
   "category": "state",
-  "revision": 1,
+  "revision": 2,
   "name": "Blocked",
   "means": "Something stands in the way",
   "field": "neon",
@@ -23,6 +23,18 @@
     {
       "shape": "path",
       "d": "M2 12h20"
+    }
+  ],
+  "small": [
+    {
+      "shape": "circle",
+      "cx": 18.72,
+      "cy": 18.72,
+      "r": 3.74
+    },
+    {
+      "shape": "path",
+      "d": "M14.98 18.72h7.48"
     }
   ],
   "dim": true,

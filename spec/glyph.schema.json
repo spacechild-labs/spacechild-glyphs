@@ -23,6 +23,7 @@
     "state": { "$ref": "#/$defs/state" },
     "motion": { "$ref": "#/$defs/motion" },
     "mark": { "$ref": "#/$defs/shapes" },
+    "small": { "$ref": "#/$defs/shapes" },
     "dim": { "const": true },
     "states": { "type": "array", "minItems": 1, "maxItems": 9, "uniqueItems": true, "items": { "$ref": "#/$defs/state" } },
     "stateFigure": { "$ref": "#/$defs/shapes" },
