@@ -2,7 +2,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { toSvg } from "../src/svg.ts";
-import { ON_DARK } from "../src/tree.ts";
+import { ON_DARK, SEALED_ON_DARK } from "../src/tree.ts";
 import { STATES } from "../src/types.ts";
 import { previewPage } from "./preview.mjs";
 import { canonical, checkSvg, order, readRecord, sha } from "./validate.mjs";
@@ -96,7 +96,8 @@ export function compile(input, { version, css: baseCss, license }) {
       const own = `${file}${state ? `--${state}` : ""}`, key = state ?? "still", options = { ...(state && { state }) };
       write(svgs, key, own, "", options);
       if (state) write(small, key, own, "small", { ...options, size: 16 });
-      if (r.kind === "sigil" && !r.sealed && ON_DARK[r.field]) write(onDark, key, own, "dark", { ...options, ground: "dark" });
+      // A sealed sigil has a dark file only if its owner approved one.
+      if (r.kind === "sigil" && (r.sealed ? Object.hasOwn(SEALED_ON_DARK, r.id) : ON_DARK[r.field])) write(onDark, key, own, "dark", { ...options, ground: "dark" });
     }
     entries.push({
       id: r.id, kind: r.kind, ...(r.category && { category: r.category }), name: r.name, means: r.means, revision: r.revision,
@@ -106,10 +107,15 @@ export function compile(input, { version, css: baseCss, license }) {
     });
   }
 
-  const vars = (pick) => Object.entries(ON_DARK).map(([field, pair]) => `--scg-${field}:${pick(pair)}`).join(";");
+  // A sealed sigil's colour has a name of its own, after the sigil, so that a change to a field's colours never reaches it.
+  const sealedOnDark = Object.entries(SEALED_ON_DARK).map(([id, pair]) => [id, slugOf(id), pair]);
+  for (const [id, slug] of sealedOnDark) if (Object.hasOwn(ON_DARK, slug)) throw new Error(`${id}: its colour would share a name with the ${slug} field`);
+  const vars = (pick) => [...Object.entries(ON_DARK), ...sealedOnDark.map(([, slug, pair]) => [slug, pair])].map(([name, pair]) => `--scg-${name}:${pick(pair)}`).join(";");
   const lifted = vars(([, to]) => to), asDrawn = vars(([from]) => from);
   const ground = [
     ...Object.entries(ON_DARK).map(([field, [drawn]]) => `.scg-on-${field}{stop-color:var(--scg-${field},${drawn})}`),
+    // Her drawing carries no class for this, so it is found by its name and the one colour. A drawing with the dark colour written in does not match and keeps it.
+    ...sealedOnDark.map(([id, slug, [drawn]]) => `.scg[data-glyph="${id}"] stop[stop-color="${drawn}"]{stop-color:var(--scg-${slug},${drawn})}`),
     // :host is for a stylesheet loaded only inside a shadow root. It has its own rules, so a browser without it keeps the others.
     `@supports (color:light-dark(#000,#fff)){:root,:host{${vars(([drawn, lifted]) => `light-dark(${drawn},${lifted})`)}}}`,
     `[data-scg-ground=dark]{${lifted}}`, `:host([data-scg-ground=dark]){${lifted}}`,

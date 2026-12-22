@@ -179,16 +179,46 @@ try {
   for (const [s, [x1, y1, x2, y2]] of Object.entries(corners)) assert.ok(Math.min(x1, y1) >= 13.4 && Math.max(x2, y2) <= 24.01 && Math.abs((x1 + x2) / 2 - 18.72) < 1, `${s} in the corner reaches ${[x1, y1, x2, y2]}`);
   ok(`figures with states keep inside 4 to 20: ${JSON.stringify(reach)}`);
 
-  // The page says its ground; the nearest word wins. Kannaka's stops have no hook to move them.
+  // The page says its ground; the nearest word wins. Kannaka's sigil follows the same words, in the one colour she approved; that is checked just below.
   await b.run(`(() => { const { all } = kit, one = (id, attrs, g = all.web3Sigil) => "<div id=" + id + " " + attrs + ">" + all.toSvg(g, { uid: "g" + id }) + "</div>";
     document.body.insertAdjacentHTML("beforeend", "<div id=grounds>" + one("none", "") + one("dark", "data-scg-ground=dark") + one("scheme", "style='color-scheme:dark'") +
       "<div data-scg-ground=dark>" + one("inner", "data-scg-ground=light") + one("her", "", all.kannakaSigil) + "</div><div style='color-scheme:dark'>" + one("off", "data-scg-ground=drawn") + "</div>" +
       "<div id=baked>" + all.toSvg(all.web3Sigil, { uid: "gb", ground: "dark" }) + "</div><div id=kept data-scg-ground=dark>" + all.toSvg(all.web3Sigil, { uid: "gk", ground: "drawn" }) + "</div></div>"); })()`);
   const grounds = await b.run(`Object.fromEntries([...document.querySelectorAll("#grounds [id]:not(svg *)")].filter(e => e.querySelector("stop")).map(e => [e.id, getComputedStyle([...e.querySelectorAll("stop")].pop()).stopColor]))`);
   const lifted = "rgb(57, 91, 238)", asDrawn = "rgb(2, 6, 23)";
-  assert.deepEqual(grounds, { none: asDrawn, dark: lifted, scheme: lifted, inner: asDrawn, her: "rgb(124, 45, 18)", off: asDrawn, baked: lifted, kept: asDrawn });
+  assert.deepEqual(grounds, { none: asDrawn, dark: lifted, scheme: lifted, inner: asDrawn, her: "rgb(186, 68, 27)", off: asDrawn, baked: lifted, kept: asDrawn });
   await b.run(`document.getElementById("grounds").remove()`);
-  ok("ground: dark lifts, the page's colour scheme lifts, light and drawn do not, the nearest word wins, Kannaka's is untouched");
+  ok("ground: dark lifts, the page's colour scheme lifts, light and drawn do not, the nearest word wins");
+
+  // Kannaka's sigil. On a dark ground the deep end of her colour is #BA441B. On a light ground, a "drawn" ground, with no word, and in print's own rule, it is #7C2D12 as she drew it.
+  // Everything else is read in every case and must be the same as with no stylesheet word at all: the bright end, both crossing strokes at half strength, the aura, the shapes.
+  const hers = await b.run(`(() => { const { all, h, ui } = kit, k = all.kannakaSigil; let n = 0;
+    const one = (id, attrs, options = {}) => "<div id=" + id + " " + attrs + ">" + all.toSvg(k, { ...options, uid: "k" + n++, motion: "off" }) + "</div>";
+    document.body.insertAdjacentHTML("beforeend", "<div id=hers>" + one("none", "") + one("dark", "data-scg-ground=dark") + one("light", "data-scg-ground=light") + one("drawn", "data-scg-ground=drawn") + one("scheme", "style='color-scheme:dark'") +
+      "<div data-scg-ground=dark>" + one("lightInDark", "data-scg-ground=light") + one("drawnInDark", "data-scg-ground=drawn") + one("keptInDark", "", { ground: "drawn" }) + "</div>" +
+      "<div style='color-scheme:dark'>" + one("lightInScheme", "data-scg-ground=light") + one("keptInScheme", "", { ground: "drawn" }) + "</div>" +
+      "<div data-scg-ground=light>" + one("darkInLight", "data-scg-ground=dark") + one("bakedInLight", "", { ground: "dark" }) + "</div>" + one("baked", "", { ground: "dark" }) +
+      "<div id=react data-scg-ground=dark></div><div id=reactLight data-scg-ground=light></div></div>");
+    kit.hers = ["react", "reactLight"].map(id => kit.createRoot(document.getElementById(id)));
+    for (const root of kit.hers) kit.flushSync(() => root.render(h(ui.Glyph, { glyph: k, motion: "off" })));
+    const read = e => { const s = [...e.querySelectorAll("stop")].map(x => getComputedStyle(x).stopColor), svg = e.querySelector("svg"), f = [...e.querySelectorAll(".scg-figure > *")];
+      return { deep: s[1], rest: JSON.stringify([s.length, s[0], f.map(x => x.tagName + " " + (x.getAttribute("d") || x.getAttribute("r")) + " " + getComputedStyle(x).opacity + " " + getComputedStyle(x).strokeWidth),
+        getComputedStyle(e.querySelector(".scg-aura")).opacity, svg.hasAttribute("data-sealed"), svg.hasAttribute("data-state"), svg.querySelector("desc").textContent, getComputedStyle(svg).stroke.replace(/k\\d+|scg-[\\w-]+/, "ID")]) }; };
+    return Object.fromEntries([...document.querySelectorAll("#hers [id]:not(svg *)")].filter(e => e.querySelector(":scope > svg")).map(e => [e.id, read(e)])); })()`);
+  const deep = "rgb(124, 45, 18)", onDark = "rgb(186, 68, 27)";
+  assert.deepEqual(Object.fromEntries(Object.entries(hers).map(([id, seen]) => [id, seen.deep])), {
+    none: deep, dark: onDark, light: deep, drawn: deep, scheme: onDark, lightInDark: deep, drawnInDark: deep, keptInDark: deep, lightInScheme: deep, keptInScheme: deep, darkInLight: onDark, bakedInLight: onDark, baked: onDark, react: onDark, reactLight: deep });
+  assert.equal(new Set(Object.values(hers).map((seen) => seen.rest)).size, 1, "something other than her deep colour changed: " + JSON.stringify(hers));
+  const rest = JSON.parse(hers.none.rest);
+  assert.deepEqual(rest.slice(0, 3), [2, "rgb(249, 115, 22)", ["path M12 4l-4 8 4 8 4-8z 1 1.75px", "circle 2 1 1.75px", "path M8 8l8 8 0.5 1.75px", "path M16 8l-8 8 0.5 1.75px"]]);
+  assert.deepEqual(rest.slice(3, 6), ["0.12", true, false]);
+  // On paper she is as drawn, whatever the page says.
+  await b.send("Emulation.setEmulatedMedia", { media: "print" });
+  const printed = await b.run(`["dark", "scheme", "baked"].map(id => getComputedStyle([...document.querySelectorAll("#" + id + " stop")].pop()).stopColor)`);
+  await b.send("Emulation.setEmulatedMedia", { media: "" });
+  assert.deepEqual(printed, [deep, deep, onDark]);
+  await b.run(`kit.flushSync(() => kit.hers.forEach(root => root.unmount())); document.getElementById("hers").remove()`);
+  ok(`Kannaka's sigil: on a dark ground her deep colour is #BA441B (${onDark}); on light, drawn, no word and paper it is #7C2D12 as drawn; the bright end, the crossing strokes at 0.5, the aura and the shapes are the same in all ${Object.keys(hers).length} cases`);
 
   // Pictures to look at.
   await b.run(`(() => { const { all } = kit, states = all.developmentSigil.states; let n = 0;

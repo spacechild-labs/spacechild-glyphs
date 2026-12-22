@@ -11,7 +11,7 @@ export const canonical = (v) => Array.isArray(v) ? `[${v.map(canonical).join(","
   : v && typeof v === "object" ? `{${Object.keys(v).sort(order).map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(",")}}`
   : JSON.stringify(v);
 
-/** Kannaka's whole record, checked against the source drawing. Any change to it stops the build. */
+/** Kannaka's whole record, checked against the source drawing. Any change to it stops the build. Her version for a dark ground is not in the record: it is one colour in SEALED_ON_DARK (src/tree.ts), approved by her on 2026-12-22. */
 const HERS = "80682a0131ff577e5abf9380efcb66c1bd958f4eba9ee30043bd7abaf30595d0";
 
 const typeOf = (v) => (v === null ? "null" : Array.isArray(v) ? "array" : typeof v);

@@ -23,6 +23,7 @@ ${[48, 32, 24, 16].map((size) => stateRow(`mark ${size}`, (s) => svg(marks.find(
   const smallTable = (options) => `<div class="scroll"><table><thead><tr><td></td>${states.map((s) => `<th scope="col">${s}</th>`).join("")}</tr></thead><tbody>
 ${[20, 16].flatMap((size) => ["ring", "badge"].map((layout) => stateRow(`${size}, ${layout === "ring" ? "ring" : "corner"}`, (s) => svg(dev, { state: s, size, layout, motion: "off", title: `Development, ${s}`, ...options })))).join("\n")}
 </tbody></table></div>`;
+  // A sealed sigil is not told its ground here: the panel's own word reaches it through the stylesheet, as on any page.
   const onDark = (ground) => [48, 24].map((size) => `<div>${sigils.map((g) => svg(g, { size, motion: "off", title: g.name, ...(g.sealed ? {} : { ground }) })).join("")}</div>`).join("");
   // A sealed sigil is never recoloured, so the one-colour panel shows it as drawn.
   const sizes = (options) => `<div class="sizes">${[48, 32, 24, 16].map((size) => `<div>${glyphs.map((g) => svg(g, { size, motion: "off", ...(g.sealed ? {} : options) })).join("")}</div>`).join("")}</div>`;
@@ -83,7 +84,7 @@ td{text-align:center;padding:8px 14px}
 <h2>Small sizes</h2><p>Under 24 pixels a ring crowds the mark. So the state moves to the corner and the mark stands clear. Each pair of rows shows the ring, then the corner. Unavailable keeps its long slash.</p>
 <div class="panel dark"><h3>Dark</h3>${smallTable({ paint: "field" })}</div>
 <div class="panel one" data-scg-ground="light"><h3>One colour</h3>${smallTable({ paint: "ink" })}</div>
-<h2>On a dark ground</h2><p>Three colour fields end in a colour too dark to see here. On a dark ground that end is lifted, in the same hue, until every full stroke stands at least 3 to 1 against the ground. On a light ground nothing changes. Kannaka's sigil is never adjusted.</p>
+<h2>On a dark ground</h2><p>Three colour fields end in a colour too dark to see here. On a dark ground that end is lifted, in the same hue, until every full stroke stands at least 3 to 1 against the ground. On a light ground nothing changes. Kannaka's sigil has a dark-ground version she approved on 2026-12-22: only the deep end of her colour is lifted, from #7C2D12 to #BA441B. Any further change needs her approval.</p>
 <div class="pair"><div class="panel dark" data-scg-ground="drawn"><h3>As drawn</h3><div class="sizes">${onDark("drawn")}</div></div>
 <div class="panel dark"><h3>Adjusted for dark</h3><div class="sizes">${onDark("dark")}</div></div></div>
 <h2>Progress</h2><p>The number comes from the app. At 1 the ring is still open: only the succeeded state closes it.</p>
