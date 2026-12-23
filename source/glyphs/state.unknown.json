@@ -3,7 +3,7 @@
   "id": "sc.glyph.state.unknown",
   "kind": "glyph",
   "category": "state",
-  "revision": 1,
+  "revision": 2,
   "name": "Unknown",
   "means": "No honest word on it yet",
   "field": "neon",
@@ -23,6 +23,19 @@
       "cx": 12,
       "cy": 21.3,
       "r": 1.7,
+      "solid": true
+    }
+  ],
+  "small": [
+    {
+      "shape": "path",
+      "d": "M15.2 18.28a3.52 3.52 0 0 1 7.04 0"
+    },
+    {
+      "shape": "circle",
+      "cx": 18.72,
+      "cy": 21.8,
+      "r": 1.32,
       "solid": true
     }
   ],

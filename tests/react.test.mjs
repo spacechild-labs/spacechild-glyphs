@@ -112,3 +112,130 @@ test("the manifest lists every built file with its hash", () => {
   for (const path of ["glyphs/marks.js", "index.js", "react.js", "tree.js", "preview.html"]) assert.ok(files[path], path);
   for (const [path, hash] of Object.entries(files)) assert.equal(createHash("sha256").update(readFileSync(new URL(path, dist))).digest("hex"), hash, path);
 });
+
+test("small sizes put the state in the corner; the layout can be chosen", () => {
+  const at = (props) => html(Glyph, { glyph: developmentSigil, state: "running", ...props });
+  assert.match(at({ size: 16 }), /data-layout="badge"/);
+  assert.match(at({ size: 20 }), /data-layout="badge"/);
+  assert.doesNotMatch(at({ size: 24 }), /data-layout/);
+  assert.doesNotMatch(at({ size: "1em" }), /data-layout/);
+  assert.doesNotMatch(at({ size: 16, layout: "ring" }), /data-layout/);
+  assert.match(at({ size: 48, layout: "badge" }), /data-layout="badge"/);
+  // The whole figure, not the one set smaller for the ring.
+  assert.ok(at({ size: 16 }).includes("M6 6h10v10") && at({ size: 24 }).includes("M7.75 7.75h8.5v8.5"));
+  assert.equal(new Set(STATES.map((state) => toSvg(developmentSigil, { state, size: 16 }).replace(/ data-state="\w+"/, ""))).size, 9);
+  // In the corner the opening is wider and the bead smaller than on the ring, so that at 1 they do not meet.
+  const full = toSvg(developmentSigil, { state: "running", size: 16, progress: 1 });
+  assert.match(full, /stroke-dasharray="0.75 2"/);
+  assert.match(full, /<circle class="scg-m-pulse" r="1.32"/);
+  assert.match(toSvg(developmentSigil, { state: "running", size: 16, progress: 0.5 }), /stroke-dasharray="0.375 2"/);
+  assert.doesNotMatch(html(Glyph, { glyph: developmentSigil, size: 16 }), /data-layout/);
+  assert.doesNotMatch(html(Glyph, { glyph: stateRunningGlyph, size: 16 }), /data-layout/);
+});
+
+test("ground: unset leaves a hook for the page, dark and drawn write the colour in", async () => {
+  const { web3Sigil } = await import("../dist/index.js");
+  assert.match(toSvg(web3Sigil), /stop-color="#020617" class="scg-on-void"/);
+  assert.match(toSvg(web3Sigil, { ground: "dark" }), /stop-color="#395BEE"\/>/);
+  assert.match(toSvg(web3Sigil, { ground: "drawn" }), /stop-color="#020617"\/>/);
+  assert.match(html(Glyph, { glyph: web3Sigil, ground: "dark" }), /stop-color="#395BEE"/);
+  assert.equal(toSvg(developmentSigil, { ground: "dark" }), toSvg(developmentSigil, { ground: "drawn" }));
+  assert.throws(() => toSvg(kannakaSigil, { layout: "badge" }), /only as drawn/);
+  assert.throws(() => html(Glyph, { glyph: kannakaSigil, layout: "badge" }), /only as drawn/);
+  assert.doesNotMatch(html(Glyph, { glyph: kannakaSigil }), /scg-on-/);
+});
+
+test("Kannaka's sigil on a dark ground: her deep colour is #BA441B and nothing else differs; light and drawn are exactly as drawn", () => {
+  const uid = "scg-sigil-kannaka", drawn = toSvg(kannakaSigil, { uid }), file = (name) => readFileSync(new URL(`../dist/svg/${name}`, import.meta.url), "utf8").trim();
+  // With no word about the ground, the drawing is the file she has always had, byte for byte.
+  assert.equal(drawn, file("sigil-kannaka.svg"));
+  assert.equal(createHash("sha256").update(drawn + "\n").digest("hex"), "f023218054006f2083f77a63309fe80468481a4b21cbe0b468ab63aaa3743884");
+  assert.ok(drawn.includes('<stop offset="0%" stop-color="#F97316"/><stop offset="100%" stop-color="#7C2D12"/>'));
+
+  // Dark: that one stop, and only it.
+  const dark = toSvg(kannakaSigil, { uid, ground: "dark" });
+  assert.equal(dark, drawn.replace('stop-color="#7C2D12"', 'stop-color="#BA441B"'));
+  assert.notEqual(dark, drawn);
+  assert.equal(toSvg(kannakaSigil, { uid: "scg-sigil-kannaka-dark", ground: "dark" }), file("sigil-kannaka.dark.svg"));
+
+  // Drawn: every colour as she drew it, and the drawing says so in the page's own word, so a dark page leaves it alone.
+  const kept = toSvg(kannakaSigil, { uid, ground: "drawn" });
+  assert.equal(kept, drawn.replace(' data-sealed=""', ' data-sealed="" data-scg-ground="drawn"'));
+  assert.notEqual(kept, drawn);
+
+  // React draws the same three.
+  // React closes each shape with an end tag; written the short way here so one check reads both.
+  const short = (markup) => markup.replace(/><\/(stop|path|circle)>/g, "/>");
+  const react = (extra) => short(html(Glyph, { glyph: kannakaSigil, ...extra }));
+  assert.match(react({}), /stop-color="#F97316"\/><stop offset="100%" stop-color="#7C2D12"\/>/);
+  assert.match(react({ ground: "dark" }), /stop-color="#F97316"\/><stop offset="100%" stop-color="#BA441B"\/>/);
+  assert.match(react({ ground: "drawn" }), /stop-color="#F97316"\/><stop offset="100%" stop-color="#7C2D12"\/>/);
+  assert.match(react({ ground: "drawn" }), /data-scg-ground="drawn"/);
+  assert.doesNotMatch(react({}) + react({ ground: "dark" }), /data-scg-ground/);
+  assert.equal(react({ ground: "dark" }).replace("#BA441B", "#7C2D12"), react({}));
+  assert.match(html(GlyphButton, { glyph: kannakaSigil, label: "Kannaka", ground: "dark" }), /stop-color="#BA441B"/);
+
+  for (const out of [drawn, dark, kept, react({}), react({ ground: "dark" }), react({ ground: "drawn" })]) {
+    // Her crossing strokes stay at half strength, and she stays sealed, with her note, her aura and no state.
+    assert.equal(out.match(/<path d="M8 8l8 8" opacity="0.5"\/><path d="M16 8l-8 8" opacity="0.5"\/>/g).length, 1);
+    assert.equal(out.match(/opacity="0.5"/g).length, 2);
+    assert.match(out, /data-sealed=""/);
+    assert.match(out, /class="scg-aura" cx="12" cy="12" r="10" opacity="0.12"/);
+    assert.ok(out.includes(`<desc>${kannakaSigil.note}</desc>`));
+    assert.doesNotMatch(out, /data-state|scg-on-|scg-mark/);
+    assert.equal(out.match(/stop-color/g).length, 2);
+  }
+  // A dark ground opens nothing else: states and other colours are refused as before, with or without it.
+  for (const extra of [{ state: "running" }, { color: "red" }, { paint: "ink" }, { field: "neon" }, { strokeWidth: 4 }, { aura: false }, { progress: 0.5 }, { layout: "ring" }]) {
+    for (const ground of ["dark", "drawn"]) {
+      assert.throws(() => toSvg(kannakaSigil, { ...extra, ground }), /only as drawn/, JSON.stringify(extra));
+      assert.throws(() => html(Glyph, { glyph: kannakaSigil, ...extra, ground }), /only as drawn/, JSON.stringify(extra));
+    }
+  }
+  assert.equal(kannakaSigil.states, undefined);
+  assert.equal(kannakaSigil.sealed, true);
+  // A sealed mark that is not hers has no dark version to ask for.
+  const other = { ...kannakaSigil, id: "sc.sigil.other" };
+  assert.throws(() => toSvg(other, { ground: "dark" }), /only as drawn\. Remove: ground/);
+  assert.equal(toSvg(other, { uid, ground: "drawn" }).replace("sc.sigil.other", "sc.sigil.kannaka"), kept);
+});
+
+test("a state mark on a sigil coloured stroke by stroke takes its field across the canvas", async () => {
+  const { researchSigil } = await import("../dist/index.js");
+  const out = toSvg({ ...researchSigil, states: developmentSigil.states }, { state: "blocked", uid: "r" });
+  assert.match(out, /<linearGradient id="r-m" gradientUnits="userSpaceOnUse"/);
+  assert.match(out, /<g class="scg-mark scg-m-rest" stroke="url\(#r-m\)">/);
+});
+
+test("in the corner the state is a direct child of the drawing, with no svg or group around it", () => {
+  // A nested svg, or any group around the turning ring, makes each frame cost about half as much again.
+  for (const state of STATES.filter((s) => s !== "idle")) {
+    const out = toSvg(developmentSigil, { state, size: 16 });
+    assert.equal(out.match(/<svg/g).length, 1, state);
+    assert.match(out, /<\/g><g class="scg-mark[^>]*>(?:<(?:path|circle|line)[^>]*\/>)+<\/g><\/svg>$/, state);
+    if (state !== "unavailable") assert.match(out, /class="scg-mark scg-corner /, state);
+  }
+  assert.match(toSvg(developmentSigil, { state: "running", size: 16, progress: 0.4 }), /<\/g><g class="scg-mark scg-progress">/);
+  const css = readFileSync(new URL("../dist/motion.css", import.meta.url), "utf8");
+  assert.ok(css.includes(".scg .scg-corner{transform-origin:18.72px 18.72px}") && css.includes(".scg .scg-at{transform-origin:0 0}"));
+});
+
+test("the built modules keep to what the oldest browsers with movement can run", () => {
+  const dist = new URL("../dist/", import.meta.url);
+  const files = readdirSync(dist, { recursive: true }).map(String).filter((f) => f.endsWith(".js"));
+  assert.ok(files.length > 25);
+  for (const file of files) {
+    const code = readFileSync(new URL(file.replace(/\\/g, "/"), dist), "utf8").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
+    // ES2017 syntax, and no call newer than Chrome 64, Firefox 55 or Safari 11.
+    for (const [what, found] of [["?.", /\?\.(?!\d)/], ["??", /\?\?/], ["object spread", /\{\s*\.\.\./], ["toggleAttribute", /\.toggleAttribute\(/], ["Object.fromEntries", /Object\.fromEntries/],
+      ["Object.hasOwn", /Object\.hasOwn\(/], ["flat or flatMap", /\.flat(Map)?\(/], [".at()", /\.at\(/], ["replaceAll", /\.replaceAll\(/], ["matchAll", /\.matchAll\(/]]) assert.ok(!found.test(code), `${file} uses ${what}`);
+  }
+});
+
+test("the type files point at the built modules, and old resolvers find an entry", () => {
+  const dist = new URL("../dist/", import.meta.url);
+  for (const file of readdirSync(dist).filter((f) => f.endsWith(".d.ts"))) assert.doesNotMatch(readFileSync(new URL(file, dist), "utf8"), /from\s+"[^"]+\.ts"/, file);
+  assert.match(readFileSync(new URL("react.d.ts", dist), "utf8"), /from "\.\/tree\.js"/);
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  for (const path of [pkg.main, pkg.types, ...Object.values(pkg.typesVersions["*"]).flat()]) assert.ok(readFileSync(new URL(`../${path}`, import.meta.url)).length, path);
+});

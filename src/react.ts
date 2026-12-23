@@ -23,6 +23,13 @@ export interface GlyphProps extends DrawOptions, Omit<SvgRest, keyof DrawOptions
   style?: CSSProperties;
 }
 
+// Not Object.fromEntries: it is newer than the oldest browsers that show movement.
+function pick(from: object, keep: (key: string, value: unknown) => boolean): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(from)) if (keep(key, value)) out[key] = value;
+  return out;
+}
+
 const toReact = (node: Node, key: number): ReactElement =>
   createElement(node.tag, { key, ...node.attrs }, node.text, ...node.children.map(toReact));
 
@@ -37,9 +44,9 @@ function checkSealed(glyph: GlyphData, props: object, style: object | undefined)
 }
 
 export const Glyph = forwardRef<SVGSVGElement, GlyphProps>(function Glyph(props, ref: Ref<SVGSVGElement>) {
-  const { glyph, state, progress, size, paint, field, color, strokeWidth, aura, motion, title, className, style, ...given } = props;
+  const { glyph, state, progress, size, paint, field, color, strokeWidth, aura, motion, ground, layout, title, className, style, ...given } = props;
   // An unset prop or an empty name must not wipe out what the glyph says about itself.
-  const rest = Object.fromEntries(Object.entries(given).filter(([key, value]) => value !== undefined && !(key === "aria-label" && !value))) as typeof given;
+  const rest = pick(given, (key, value) => value !== undefined && !(key === "aria-label" && !value)) as typeof given;
   const inherited = useContext(Motion);
   // useId is stable between server and client; its punctuation is not safe inside url().
   const uid = `scg-${useId().replace(/[^A-Za-z0-9]/g, "_")}`;
@@ -63,11 +70,11 @@ export const Glyph = forwardRef<SVGSVGElement, GlyphProps>(function Glyph(props,
   useEffect(() => (live && node.current ? pauseWhenHidden(node.current) : undefined), [live]);
 
   if (glyph.sealed) checkSealed(glyph, rest, style);
-  const root = draw(glyph, { state, progress, size, paint, field, color, strokeWidth, aura, motion: setting, title }, uid);
+  const root = draw(glyph, { state, progress, size, paint, field, color, strokeWidth, aura, motion: setting, ground, layout, title }, uid);
   const { "aria-hidden": hidden, ...drawn } = root.attrs;
   const named = rest["aria-label"] || rest["aria-labelledby"];
   // The data attributes say what was really drawn, so the app cannot overwrite them.
-  const facts = Object.fromEntries(Object.entries(drawn).filter(([key]) => key.startsWith("data-")));
+  const facts = pick(drawn, (key) => key.startsWith("data-"));
   return createElement("svg", {
     ...drawn, ...(named ? { role: "img" } : hidden && { "aria-hidden": hidden }), ...rest, ...facts, className: className ? `scg ${className}` : "scg", style, ref: setRef,
   }, ...root.children.map(toReact));
@@ -75,7 +82,7 @@ export const Glyph = forwardRef<SVGSVGElement, GlyphProps>(function Glyph(props,
 
 export interface GlyphButtonProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "aria-label" | "color" | "title">,
-    Pick<DrawOptions, "state" | "progress" | "size" | "paint" | "field" | "color" | "strokeWidth" | "motion"> {
+    Pick<DrawOptions, "state" | "progress" | "size" | "paint" | "field" | "color" | "strokeWidth" | "motion" | "ground" | "layout"> {
   glyph: GlyphData;
   /** What pressing it does. Always required. */
   label: string;
@@ -84,13 +91,13 @@ export interface GlyphButtonProps
 }
 
 export const GlyphButton = forwardRef<HTMLButtonElement, GlyphButtonProps>(function GlyphButton(props, ref) {
-  const { glyph, label, showLabel, state, progress, size, paint, field, color, strokeWidth, motion, className, type, ...rest } = props;
+  const { glyph, label, showLabel, state, progress, size, paint, field, color, strokeWidth, motion, ground, layout, className, type, ...rest } = props;
   if (typeof label !== "string" || !label.trim()) throw new TypeError("GlyphButton needs a label");
   return createElement("button", {
     ...rest, ref, type: type ?? "button", className: className ? `scg-button ${className}` : "scg-button",
     ...(showLabel ? {} : { "aria-label": label, title: label }),
   },
-    createElement(Glyph, { glyph, state, progress, size, paint, field, color, strokeWidth, motion }),
+    createElement(Glyph, { glyph, state, progress, size, paint, field, color, strokeWidth, motion, ground, layout }),
     showLabel ? createElement("span", null, label) : null);
 });
 

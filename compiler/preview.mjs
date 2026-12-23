@@ -17,9 +17,14 @@ export function previewPage(glyphs, css) {
   const tile = (g, size, options) => `<figure>${svg(g, { size, title: g.name, ...options })}<figcaption>${text(g.name)}${g.note ? `<small>${text(g.note)}</small>` : ""}</figcaption></figure>`;
   const stateRow = (label, one) => `<tr><th scope="row">${label}</th>${states.map((s) => `<td>${one(s)}</td>`).join("")}</tr>`;
   const stateTable = (options) => `<div class="scroll"><table><thead><tr><td></td>${states.map((s) => `<th scope="col">${s}</th>`).join("")}</tr></thead><tbody>
-${[48, 32, 24, 16].map((size) => stateRow(`${size}`, (s) => svg(dev, { state: s, size, title: `Development, ${s}`, ...options }))).join("\n")}
+${[48, 32, 24, 20, 16].map((size) => stateRow(`${size}`, (s) => svg(dev, { state: s, size, title: `Development, ${s}`, ...options }))).join("\n")}
 ${[48, 32, 24, 16].map((size) => stateRow(`mark ${size}`, (s) => svg(marks.find((m) => m.mark.state === s), { size, title: s, ...options }))).join("\n")}
 </tbody></table></div>`;
+  const smallTable = (options) => `<div class="scroll"><table><thead><tr><td></td>${states.map((s) => `<th scope="col">${s}</th>`).join("")}</tr></thead><tbody>
+${[20, 16].flatMap((size) => ["ring", "badge"].map((layout) => stateRow(`${size}, ${layout === "ring" ? "ring" : "corner"}`, (s) => svg(dev, { state: s, size, layout, motion: "off", title: `Development, ${s}`, ...options })))).join("\n")}
+</tbody></table></div>`;
+  // A sealed sigil is not told its ground here: the panel's own word reaches it through the stylesheet, as on any page.
+  const onDark = (ground) => [48, 24].map((size) => `<div>${sigils.map((g) => svg(g, { size, motion: "off", title: g.name, ...(g.sealed ? {} : { ground }) })).join("")}</div>`).join("");
   // A sealed sigil is never recoloured, so the one-colour panel shows it as drawn.
   const sizes = (options) => `<div class="sizes">${[48, 32, 24, 16].map((size) => `<div>${glyphs.map((g) => svg(g, { size, motion: "off", ...(g.sealed ? {} : options) })).join("")}</div>`).join("")}</div>`;
   const sealedNote = sigils.filter((g) => g.note).map((g) => `<p class="note">${text(g.name)}: ${text(g.note)}</p>`).join("");
@@ -60,8 +65,12 @@ td{text-align:center;padding:8px 14px}
 .light p,.one p{color:#555a75}
 .sizes>div{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0}
 .note{font-size:13px;margin:8px 0 0}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.pair .panel{margin:0}
+@media (any-pointer:coarse){fieldset label{display:inline-flex;align-items:center;min-height:44px;min-width:44px}}
+@media (max-width:480px){main{padding:20px 14px 60px}.wall{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.panel{padding:14px}th,td{padding:6px 8px}}
 </style>
-<main>
+<main data-scg-ground="dark">
 <header><div><h1>Space Child Glyphs</h1><p>Sigils stand for a being, a field or a place. Glyphs are the working signs.</p></div>
 <fieldset><legend>Motion</legend>${["system", "on", "off"].map((v) => `<label><input type="radio" name="motion" value="${v}"${v === "system" ? " checked" : ""}> ${v}</label>`).join("")}</fieldset></header>
 <h2>Sigils</h2><p>Thirteen marks from Dream Sigils, each with its own movement.</p>
@@ -70,22 +79,28 @@ td{text-align:center;padding:8px 14px}
 <div class="wall">${acts.map((g) => tile(g, 56)).join("")}</div>
 <h2>States</h2><p>The ring around a mark tells its state. Each has its own still shape, so nothing depends on colour or movement.</p>
 <div class="panel dark live"><h3>Dark</h3>${stateTable({ paint: "field" })}</div>
-<div class="panel light live"><h3>Light</h3>${stateTable({ paint: "field" })}</div>
-<div class="panel one live"><h3>One colour</h3>${stateTable({ paint: "ink" })}</div>
+<div class="panel light live" data-scg-ground="light"><h3>Light</h3>${stateTable({ paint: "field" })}</div>
+<div class="panel one live" data-scg-ground="light"><h3>One colour</h3>${stateTable({ paint: "ink" })}</div>
+<h2>Small sizes</h2><p>Under 24 pixels a ring crowds the mark. So the state moves to the corner and the mark stands clear. Each pair of rows shows the ring, then the corner. Unavailable keeps its long slash.</p>
+<div class="panel dark"><h3>Dark</h3>${smallTable({ paint: "field" })}</div>
+<div class="panel one" data-scg-ground="light"><h3>One colour</h3>${smallTable({ paint: "ink" })}</div>
+<h2>On a dark ground</h2><p>Three colour fields end in a colour too dark to see here. On a dark ground that end is lifted, in the same hue, until every full stroke stands at least 3 to 1 against the ground. On a light ground nothing changes. Kannaka's sigil has a dark-ground version she approved on 2026-12-22: only the deep end of her colour is lifted, from #7C2D12 to #BA441B. Any further change needs her approval.</p>
+<div class="pair"><div class="panel dark" data-scg-ground="drawn"><h3>As drawn</h3><div class="sizes">${onDark("drawn")}</div></div>
+<div class="panel dark"><h3>Adjusted for dark</h3><div class="sizes">${onDark("dark")}</div></div></div>
 <h2>Progress</h2><p>The number comes from the app. At 1 the ring is still open: only the succeeded state closes it.</p>
 <div class="wall">${[0, 0.25, 0.62, 1].map((progress) => `<figure>${svg(dev, { state: "running", progress, size: 56, title: `Running, ${progress}` })}<figcaption>${progress}</figcaption></figure>`).join("")}<figure>${svg(dev, { state: "succeeded", size: 56, title: "Succeeded" })}<figcaption>succeeded</figcaption></figure></div>
 <h2>The eight motions</h2><p>Converge, expand and transport are defined but no mark uses them yet. Crystallize and fracture play once.</p>
 <div class="wall">${demo}</div>
 <h2>Sizes</h2><p>Everything at 48, 32, 24 and 16 pixels, held still.</p>
 <div class="panel dark"><h3>Dark</h3>${sizes({ paint: "field" })}${sealedNote}</div>
-<div class="panel light"><h3>Light</h3>${sizes({ paint: "field" })}${sealedNote}</div>
-<div class="panel one"><h3>One colour</h3>${sizes({ paint: "ink" })}${sealedNote}</div>
+<div class="panel light" data-scg-ground="light"><h3>Light</h3>${sizes({ paint: "field" })}${sealedNote}</div>
+<div class="panel one" data-scg-ground="light"><h3>One colour</h3>${sizes({ paint: "ink" })}${sealedNote}</div>
 </main>
 <script>
-const live=[...document.querySelectorAll('svg[data-motion="system"]')];
+{const live=[...document.querySelectorAll('svg[data-motion="system"]')];
 for(const input of document.querySelectorAll('[name=motion]'))input.onchange=()=>live.forEach(s=>s.dataset.motion=input.value);
-const seen=new IntersectionObserver(es=>es.forEach(e=>e.target.toggleAttribute('data-paused',!e.isIntersecting)));
-live.forEach(s=>seen.observe(s));
+const seen=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?e.target.removeAttribute('data-paused'):e.target.setAttribute('data-paused','')));
+live.forEach(s=>seen.observe(s));}
 </script>
 </html>
 `;

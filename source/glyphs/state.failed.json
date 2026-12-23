@@ -3,7 +3,7 @@
   "id": "sc.glyph.state.failed",
   "kind": "glyph",
   "category": "state",
-  "revision": 1,
+  "revision": 2,
   "name": "Failed",
   "means": "Broke before it finished",
   "field": "neon",
@@ -29,6 +29,16 @@
     {
       "shape": "path",
       "d": "M15 9l-6 6"
+    }
+  ],
+  "small": [
+    {
+      "shape": "path",
+      "d": "M15.64 15.64l6.16 6.16"
+    },
+    {
+      "shape": "path",
+      "d": "M21.8 15.64L15.64 21.8"
     }
   ],
   "dim": true,
